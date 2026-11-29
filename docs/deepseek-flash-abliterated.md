@@ -10,7 +10,7 @@ It covers:
 - Make a request
 - Reasoning
 - Parameters
-- Fixed prices
+- Prices
 - Deployment note
 - Backup deployment
 - Replacing the old model

@@ -2,6 +2,50 @@
 
 Every dated change to TopxAI; also at https://api.topxai.xyz/changelog with an RSS feed at https://api.topxai.xyz/changelog/feed.xml.
 
+## 2026-11-29 · A request is charged at least its list price
+
+From November 29, 2026, each request is charged the larger of two amounts: its list price, the price on the **Models** page as before, and what the line that served it charged TopxAI for it. The lines' charges change from time to time. While a line charges less than the list price, which is the usual case, nothing changes for you. When a line charges more, the request is charged the line's amount, so the list price is now the least a request costs.
+
+- The comparison covers the whole request: every token lane, the long-context tier, web searches, images and video seconds, and the backup price when a standby answers. The [MCP](https://api.topxai.xyz/mcp) call fee is TopxAI's own and is added on top, as before.
+- Plan credit pays the same amount your balance would.
+- The line's rates are captured with the price before the request is sent, so a later change never touches a request in flight. Requests settled before November 29 are not changed.
+- In **Billing Details** of the [usage log](docs/reading-your-usage-log.md), a request charged this way lists its list-price lines and subtotal, then a **Line charge above the list price** line.
+
+[How requests are billed](docs/how-requests-are-billed.md) explains the rule, and the [user agreement](https://api.topxai.xyz/user-agreement) states it from the same day. You do not need to change anything in your requests.
+
+## 2026-11-20 · New prices for Jev and kimi-k3.1-pro-Abliterated
+
+From November 20, 2026, two models change price. USD per million tokens, input / cache read / output:
+
+| Model                       | Before                 | From November 20       |
+| --------------------------- | ---------------------- | ---------------------- |
+| `jev-1.14.0`                | $0.055 / $0.055 / free | $0.084 / $0.084 / free |
+| `kimi-k3.1-pro-Abliterated` | $3.25 / $0.325 / $6.50 | $5.00 / $0.50 / $10.00 |
+
+Jev's standby line, which answers only when the main line fails before it answers, no longer has a price of its own. It billed $0.058 per million input tokens; from November 20 a request it serves bills the same $0.084 as the main line. `kimi-k3.1-pro-Abliterated` keeps one price at every hour, with no cache-write lane and no long-context tier.
+
+Model IDs, routes (`typesafe-official`, `kimi-official`), limits and request formats stay the same. A request accepted before the change keeps the price captured when it was accepted. Historical charges are not recalculated.
+
+## What to do
+
+Nothing changes in your requests. If you keep a budget or a cost estimate for either model, update it with the prices above. The [Jev pricing page](https://api.topxai.xyz/pricing/jev-1.14.0), the [kimi-k3.1-pro-Abliterated pricing page](https://api.topxai.xyz/pricing/kimi-k3.1-pro-abliterated) and `GET /api/pricing` show the current prices.
+
+Because fine-tuning may affect safety alignment, `kimi-k3.1-pro-Abliterated` may produce biased, offensive or locally unlawful content. Users bear full responsibility for compliance and legal consequences. The [Acceptable Use Policy](docs/acceptable-use-and-abuse-reports.md) applies to every model.
+
+## 2026-11-20 · One-hour cache writes bill at the one-hour price the provider reports
+
+With this release, a Claude cache write the provider reports as a one-hour write bills at the one-hour price, whatever duration your request asked for. TopxAI follows the provider's own count, as it did before 2026-11-19. Reads of that cache bill at the cache-read price as before.
+
+Requests accepted between the release on 2026-11-19 at 14:40 UTC and this one billed such writes at the tier the request asked for: the five-minute price with five minutes, TopxAI's automatic cache included, and the input price with no cache. Their charges stand, and the [usage log](docs/reading-your-usage-log.md) still prices them that way. [Prompt caching](docs/prompt-caching.md) has the details.
+
+## 2026-11-20 · Plan credit pays list price on every model
+
+From November 20, 2026, plan credit pays every request at its list price, the same price your balance pays, on every model and on main and backup lines alike. Until now a few models and backup lines used plan credit at a multiple of their list price, from ×1.25 to ×3, and a backup line without a multiple of its own used ×2. Those subscription multipliers are gone.
+
+A request accepted before the change settles at the multiplier it reserved, and the [usage log](docs/reading-your-usage-log.md) still shows that multiplier on it.
+
+Nothing changes on your side. [Monthly plans](docs/monthly-plans.md) explains how plan credit unlocks and what it pays for.
+
 ## 2026-11-19 · kimi-k3.1-pro-Abliterated replaces kimi-k3.1-pro
 
 On November 19, 2026 the Kimi line moves to an abliterated model, deepseek-flash-Abliterated moves to a faster deployment at lower prices, and the four Abliterated models start each request with a short TopxAI deployment note.
@@ -12,10 +56,10 @@ On November 19, 2026 the Kimi line moves to an abliterated model, deepseek-flash
 
 USD per million tokens, input / cache read / output:
 
-| Model                       | Price                   |
-| --------------------------- | ----------------------- |
-| `kimi-k3.1-pro-Abliterated` | $3.25 / $0.325 / $6.50  |
-| `kimi-k3.1-pro` (retired)   | $0.50 / $0.30 / $5.00   |
+| Model                       | Price                  |
+| --------------------------- | ---------------------- |
+| `kimi-k3.1-pro-Abliterated` | $3.25 / $0.325 / $6.50 |
+| `kimi-k3.1-pro` (retired)   | $0.50 / $0.30 / $5.00  |
 
 Context (1,048,576 tokens), maximum output (131,072), image input and the reasoning efforts (`low` by default, `high`, `max`) stay as they were. In TopxAI's tests `stop` and `json_schema` now work on this model; the [guide](docs/kimi-k3-1-pro-abliterated.md) lists the parameters. The model has no standby deployment, so the backup price of the old model no longer applies: a request the deployment cannot answer fails and is not charged. It joins the Abliterated group on the price list and carries the same compliance notice as the other Abliterated models.
 
@@ -33,6 +77,12 @@ Every request to `GLM-5.3-Abliterated`, `GLM-5.3-Flash-Abliterated`, `kimi-k3.1-
 - Update budgets for the new Kimi and Flash prices. A request accepted before the change keeps the price captured when it was accepted.
 
 Because fine-tuning may affect safety alignment, the model may produce biased, offensive or locally unlawful content. Users bear full responsibility for compliance and legal consequences. This notice applies to all four Abliterated models; the [Acceptable Use Policy](docs/acceptable-use-and-abuse-reports.md) applies to every model.
+
+## 2026-11-19 · One-hour cache writes you did not ask for bill at the tier you asked for
+
+From the release on 2026-11-19 at 14:40 UTC, a Claude cache write the provider reports as a one-hour write when your request did not ask for an hour bills at the tier you asked for: the five-minute price when you asked for five minutes, TopxAI's automatic cache included, and the input price when you set no cache and declined the automatic one with `X-TopxAI-Prompt-Cache: off`. Only a request that asks for a one-hour cache pays the one-hour price. Reads of that cache bill at the cache-read price as before.
+
+A provider sometimes keeps part of a long prompt for an hour on its own; before this release such writes were charged at the one-hour price. The [usage log](docs/reading-your-usage-log.md) prices those writes at the tier they billed at and says why, and [prompt caching](docs/prompt-caching.md) has the details.
 
 ## 2026-11-18 · GPT-6.2 Astra and GPT-6.2 Sol replace the previous versions
 

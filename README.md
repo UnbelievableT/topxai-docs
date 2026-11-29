@@ -58,7 +58,7 @@ More in [examples/](examples/) and in [Connect your SDK](docs/connect-your-sdk.m
 
 ## Models
 
-As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-11-19: 16 models from 7 providers. Each id links to its page with the current price on every route; the full table is at https://api.topxai.xyz/pricing, and prices are not repeated here because they change.
+As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-11-29: 16 models from 7 providers. Each id links to its page with the current price on every route; the full table is at https://api.topxai.xyz/pricing, and prices are not repeated here because they change.
 
 | Provider | Models |
 | --- | --- |
@@ -106,7 +106,7 @@ Prices are fixed in USD per model. Claude, GPT and Grok are sold on one route pe
 ### Routes and pricing
 
 - [Routes and the auto route](docs/routes-and-the-auto-route.md) — One route per provider: what each API-key route sells, its price next to the provider list price, and how one Auto-route key covers every model.
-- [How requests are billed](docs/how-requests-are-billed.md) — Billing units, long-context tiers, the up-front reservation and what happens to it when a request fails.
+- [How requests are billed](docs/how-requests-are-billed.md) — Billing units, long-context tiers, the line-charge floor, the up-front reservation and what happens to it when a request fails.
 - [Reading your usage log](docs/reading-your-usage-log.md) — What each row of the usage log shows, how to filter it, and what is never recorded.
 - [Web search: which models search and what a search costs](docs/web-search.md) — Claude, GPT-6 and Grok 4.7 can search the web. Each search costs the provider’s own fee, $0.01 or $0.005, on top of the tokens.
 - [Prompt caching: the automatic Claude cache and how to turn it off](docs/prompt-caching.md) — TopxAI turns on Claude’s five-minute prompt cache when a request sets none. How cache reads and writes are billed, and the header that declines it.
@@ -126,7 +126,7 @@ Prices are fixed in USD per model. Claude, GPT and Grok are sold on one route pe
 - [Top up with a card, Alipay or WeChat Pay](docs/top-up-with-a-card.md) — Add USD credit with Visa, Mastercard, Alipay, WeChat Pay, Apple Pay or Google Pay on the Waffo checkout that the Wallet page opens.
 - [Pay with crypto](docs/pay-with-crypto.md) — Top up with USDT or USDC through a NOWPayments invoice: what to send, how long confirmation takes, and what happens if you send too little.
 - [Gift cards and credit codes](docs/gift-cards-and-credit-codes.md) — Buy a single-use credit code, redeem one on any account, and what the User Agreement says about refunds.
-- [Monthly plans: credit, weekly unlocks and renewal](docs/monthly-plans.md) — Four monthly plans give more credit than they cost. How the credit unlocks, what it pays for, renewal, cancelling and the 48-hour refund.
+- [Monthly plans: credit, weekly unlocks, perks and renewal](docs/monthly-plans.md) — Four monthly plans give more credit than they cost: how credit unlocks and shows, tier perks, the cloud computer, renewal, cancelling and the 48-hour refund.
 
 ### Troubleshooting
 

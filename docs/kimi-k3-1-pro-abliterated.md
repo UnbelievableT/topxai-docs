@@ -12,7 +12,7 @@ It covers:
 - Limits and input formats
 - Parameters
 - Deployment note
-- Fixed prices and caching
+- Prices and caching
 - No backup deployment
 - Compliance notice
 

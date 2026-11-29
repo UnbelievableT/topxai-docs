@@ -8,6 +8,7 @@ It covers:
 
 - Route and endpoints
 - Price and size tiers
+- Reference images and edits
 - Where the image link comes from
 
 All documentation: [README](../README.md#documentation) · https://api.topxai.xyz/docs
