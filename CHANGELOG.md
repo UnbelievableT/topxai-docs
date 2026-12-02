@@ -2,6 +2,34 @@
 
 Every dated change to TopxAI; also at https://api.topxai.xyz/changelog with an RSS feed at https://api.topxai.xyz/changelog/feed.xml.
 
+## 2026-12-02 · Claude Haiku 5.5 and Gemini 4 Neon join the catalogue
+
+Two models join the catalogue, both at 80% of the provider's list price in every lane. Auto-route keys reach both without changes. A key on the Claude route reaches Haiku 5.5; Gemini 4 Neon needs a key on the new Gemini route or an Auto-route key. A key with an allowed-model list needs the new ID added.
+
+## Claude Haiku 5.5
+
+`claude-haiku-5-5` is sold on the Claude route (`claude-shared`), with the same backup line as the other Claude models. USD per million tokens, checked against [Anthropic's pricing page](https://platform.claude.com/docs/en/about-claude/pricing) on December 2, 2026:
+
+| Category               | Prompt up to 100,000 tokens | Longer prompt | Anthropic list (up to / longer) |
+| ---------------------- | --------------------------- | ------------- | ------------------------------- |
+| Input                  | $0.08                       | $0.40         | $0.10 / $0.50                   |
+| Output                 | $0.40                       | $2            | $0.50 / $2.50                   |
+| Cache read             | $0.008                      | $0.04         | $0.01 / $0.05                   |
+| Cache write, 5 minutes | $0.10                       | $0.50         | $0.125 / $0.625                 |
+| Cache write, 1 hour    | $0.16                       | $0.80         | $0.20 / $1                      |
+
+The prompt length counts input, cache-read and cache-write tokens together. From 100,001 tokens the whole request bills at the longer-prompt rates, five times the others, not only the part above the threshold. Web search costs $0.01 per search. The model has a 1M-token context and up to 128K output tokens.
+
+Thinking is adaptive and on by default at `medium` effort; `low`, `high`, `xhigh` and `max` are the other levels. TopxAI removes `temperature`, `top_p` and `top_k`, which Haiku 5.5 accepts only at their defaults. On Chat Completions and Responses a manual thinking budget is converted to an effort level; a native Messages request keeps its `thinking` field as sent, and Anthropic answers `budget_tokens` with a 400. Code moving from Haiku 4.5 should also expect a 400 for an assistant prefill, and the same text counts as about 30% more tokens.
+
+## Gemini 4 Neon
+
+`gemini-4-neon` is Google's model, on a new route (`gemini-shared`, **Gemini · 80% of list price**): $2.40 input, $0.12 cache read and $12 output per million tokens, against Google's $3, $0.15 and $15, checked on [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing) on December 2, 2026. The price is the same at every prompt length.
+
+It takes text and images, with a 1,048,576-token context and up to 65,536 output tokens. Reasoning effort is `low`, `medium` (default), `high` or `xhigh`. Call it on Chat Completions; a `/v1/messages` request is converted. Streaming and tool calls work, but a `tool_choice` that forces a call (`required` or a named function) is a 400; use `auto`. Caching is automatic, billed at the cache-read price with no cache-write charge. It does not search the web: such a request is answered without a search and carries the header `X-TopxAI-Web-Search: unavailable`.
+
+Gemini 4 Neon has a backup line at the same price, used only when the main line fails before answering. That line adds about 9,500 input tokens of its own to each request it serves, usually about 7,400 of them billed as cache reads: about $0.006 a request. The [model guide](docs/gemini-4-neon.md) has the details.
+
 ## 2026-11-29 · A request is charged at least its list price
 
 From November 29, 2026, each request is charged the larger of two amounts: its list price, the price on the **Models** page as before, and what the line that served it charged TopxAI for it. The lines' charges change from time to time. While a line charges less than the list price, which is the usual case, nothing changes for you. When a line charges more, the request is charged the line's amount, so the list price is now the least a request costs.
