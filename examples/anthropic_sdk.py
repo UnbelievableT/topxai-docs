@@ -6,7 +6,7 @@ from anthropic import Anthropic
 
 client = Anthropic(base_url="https://api.topxai.xyz", api_key="sk-...")
 reply = client.messages.create(
-    model="claude-sonnet-5",
+    model="topx-arc",
     max_tokens=256,
     messages=[{"role": "user", "content": "Say hello in one sentence."}],
 )

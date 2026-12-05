@@ -2,9 +2,9 @@
  "openapi": "3.1.0",
  "info": {
   "title": "TopxAI API",
-  "version": "2026-12-02",
-  "summary": "One OpenAI- and Anthropic-compatible endpoint for Claude, GPT, Grok, Gemini, GLM, Kimi, DeepSeek and Jev.",
-  "description": "TopxAI relays requests to the model providers at fixed USD prices on prepaid credit. The request body is forwarded unchanged and the response is returned unchanged, except where a request in another format has to be converted for the model (for example /v1/messages to a model other than Claude), on /v1/messages to claude-fable-5-2 and claude-haiku-5-5, where temperature, top_p and top_k are removed, on gemini-4-neon, where reasoning_effort is fitted to Google's four levels (an omitted one runs as medium, none and minimal as low, max as xhigh), a max_tokens above 65,536 is lowered to it and a tool_choice that forces a call (required or one named function) is refused with 400, on /v1/responses, where the echoes of the request and members the upstream adds are rewritten, and on /v1/chat/completions, where provider_specific_fields, a member some upstream capacity adds, is removed; parameters not listed here pass through to the provider. A request without a system prompt that reaches the GPT provider's Responses API (gpt-6.2-sol and gpt-6.1-terra on every endpoint, gpt-6.2-astra on /v1/responses or with tools) is sent the instructions \"You are a helpful assistant.\", so the provider does not add its own longer prompt; a request with its own system prompt or instructions is forwarded as sent. Requests to the Abliterated models (GLM-5.3-Abliterated, GLM-5.3-Flash-Abliterated, kimi-k3.1-pro-Abliterated and deepseek-flash-Abliterated) start their system prompt with a short TopxAI deployment note, ahead of the caller's own; the model mentions it only when asked who it is, who hosts it or about private deployment, and its tokens count as input. Base URL for OpenAI-style SDKs: https://api.topxai.xyz/v1. Base URL for the Anthropic SDK: https://api.topxai.xyz. Prompts, completions and files are relayed in memory and never stored. Prices: https://api.topxai.xyz/pricing and https://api.topxai.xyz/api/pricing.",
+  "version": "2026-12-03",
+  "summary": "TopxAI models for text, images, video and decisions on OpenAI- and Anthropic-compatible endpoints.",
+  "description": "TopxAI models for text, images, video and decisions, on OpenAI- and Anthropic-compatible endpoints, at fixed USD prices paid from prepaid credit. Model IDs start with topx-: text topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview; images topx-image-fast and topx-image; video topx-video; decisions topx-decision. GET /v1/models lists the IDs a key can call. Parameters not listed here pass through unchanged; a request in another format is converted for the model, and the answer comes back in the format of the endpoint called. Every text request made with a topx- ID starts with a short TopxAI system prompt, ahead of your own: about 315 tokens (about 500 on the Cyber models), billed as input tokens and normally read from the prompt cache on later turns. Image, video and decision requests get none. The Cyber models need Cyber access (an account with the cyber tag, or an active Max or Ultra plan period); other accounts get 403 with code and reason cyber_access_required. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Base URL for OpenAI-compatible SDKs: https://api.topxai.xyz/v1; for Anthropic-compatible SDKs: https://api.topxai.xyz. Prompts, completions and files are handled in memory and never stored. Prices: https://api.topxai.xyz/pricing, and as JSON at https://api.topxai.xyz/api/pricing.",
   "termsOfService": "https://api.topxai.xyz/user-agreement",
   "contact": {
    "name": "TopxAI support",
@@ -41,11 +41,11 @@
   },
   {
    "name": "Anthropic-compatible",
-   "description": "The Messages API for every text model except Jev, with x-api-key or Authorization: Bearer."
+   "description": "The Messages API for every text model, with x-api-key or Authorization: Bearer."
   },
   {
-   "name": "TypeSafe",
-   "description": "System One: typed questions about a state, answered with probabilities."
+   "name": "Decision",
+   "description": "topx-decision: typed questions about a state, answered with probabilities."
   },
   {
    "name": "Public",
@@ -60,7 +60,7 @@
     ],
     "operationId": "createChatCompletion",
     "summary": "Chat Completions",
-    "description": "OpenAI Chat Completions for every text model except Jev. Streaming with stream: true returns server-sent events.",
+    "description": "OpenAI Chat Completions for every text model: topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview. Streaming with stream: true returns server-sent events. The Cyber models and topx-preview prefer this format; topx-pip, topx-arc and topx-orb prefer /v1/messages (preferred_endpoint_type in /api/pricing).",
     "requestBody": {
      "required": true,
      "content": {
@@ -69,7 +69,7 @@
         "$ref": "#/components/schemas/ChatCompletionRequest"
        },
        "example": {
-        "model": "claude-sonnet-5-5",
+        "model": "topx-arc",
         "messages": [
          {
           "role": "user",
@@ -82,7 +82,7 @@
     },
     "responses": {
      "200": {
-      "description": "The provider's chat completion, unchanged apart from provider_specific_fields, which some upstream capacity adds and the relay removes; usage carries the token counts the charge was settled from.",
+      "description": "The chat completion, in the body or as server-sent events; model is the topx- ID you sent, and usage carries the token counts the charge was settled from, the TopxAI system prompt included.",
       "content": {
        "application/json": {
         "schema": {
@@ -97,7 +97,7 @@
       }
      },
      "400": {
-      "description": "The body failed validation; the message says which field.",
+      "description": "The body failed validation; the message says which field. A model of another kind (for example an image model on a text endpoint) answers \"The model topx-… is not served by this endpoint.\"",
       "content": {
        "application/json": {
         "schema": {
@@ -127,7 +127,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is a Cyber model and the account has no Cyber access (code and reason cyber_access_required), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -147,7 +147,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -166,7 +166,7 @@
     ],
     "operationId": "createResponse",
     "summary": "Responses",
-    "description": "OpenAI Responses API for gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra, grok-4.7, GLM-5.3-Flash-Abliterated, kimi-k3.1-pro-Abliterated, deepseek-flash-Abliterated and deepseek-flash-fast. Codex CLI uses this endpoint. The last four are private deployments: send the full conversation in input, since persistent conversation workflows on them have not been verified.",
+    "description": "OpenAI Responses for topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-orb-cyber and topx-preview. Codex CLI speaks the Responses format; use topx-arc (default), topx-orb or topx-pip. Requests are stateless: send the whole conversation in input; stored responses (previous_response_id) are not promised.",
     "requestBody": {
      "required": true,
      "content": {
@@ -175,7 +175,7 @@
         "$ref": "#/components/schemas/ResponsesRequest"
        },
        "example": {
-        "model": "gpt-6.2-sol",
+        "model": "topx-arc",
         "input": "Say hello in one sentence."
        }
       }
@@ -183,7 +183,7 @@
     },
     "responses": {
      "200": {
-      "description": "The provider's response object. instructions, metadata, safety_identifier and prompt_cache_key show the values the request sent, and members no Responses API defines that the upstream adds are removed, in the body and in every stream event.",
+      "description": "The response object, in the body or as server-sent events; model is the topx- ID you sent, and instructions, metadata, safety_identifier and prompt_cache_key show the values the request sent.",
       "content": {
        "application/json": {
         "schema": {
@@ -199,7 +199,7 @@
       }
      },
      "400": {
-      "description": "The body failed validation; the message says which field.",
+      "description": "The body failed validation; the message says which field. A model of another kind (for example an image model on a text endpoint) answers \"The model topx-… is not served by this endpoint.\"",
       "content": {
        "application/json": {
         "schema": {
@@ -229,7 +229,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is a Cyber model and the account has no Cyber access (code and reason cyber_access_required), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -249,7 +249,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -268,7 +268,7 @@
     ],
     "operationId": "createMessage",
     "summary": "Messages",
-    "description": "Anthropic Messages API for every text model except Jev. Claude models get the request in Anthropic's own format, cache_control included, and prompt caching bills at the cache-read and cache-write prices; the relay sets a missing max_tokens to the model's output limit and drops service_tier, inference_geo and speed. The other models get a conversion and answer in the Messages format: gpt-6.2-sol and gpt-6.1-terra use Responses, and gpt-6.2-astra uses Responses when the request declares tools and Chat Completions for ordinary text requests. Other converted models use Chat Completions. Send the key as x-api-key (the Anthropic SDK does) or as a Bearer token. Without max_tokens, the DeepSeek models get their output limit, 131072 on deepseek-flash-Abliterated and 262144 on deepseek-flash-fast (cut to what the context window leaves after the prompt), and the other converted models are sent no cap. The Chat Completions conversion keeps cache_control on text, image and document blocks only, and the Responses conversion drops it. On the Chat Completions models a tool_result keeps its text on the tool message and its images move to the following user message, and a tool_result holding a document is a 400; the Responses conversion drops thinking blocks from the conversation history, and redacted_thinking blocks on every converted model; stop_sequences on grok-4.7 is a 400; GLM-5.3-Abliterated takes text only: each image or document block reaches it as the note \"[Attachment omitted: this model accepts text only.]\", as on Chat Completions.",
+    "description": "Anthropic Messages for every text model: topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview. Send the key as x-api-key or as a Bearer token. topx-pip, topx-arc and topx-orb prefer this format: they take cache_control breakpoints, the 1-hour write included, and bill cache reads and writes at their listed prices. The Cyber models and topx-preview cache by prefix on their own, without markers or a cache-write charge (prompt_cache in /api/pricing). When a request is converted for the model, redacted_thinking blocks, and on some models earlier thinking blocks, are dropped from the history; on the Cyber models and topx-preview a tool_result's images move to the following user message and a tool_result holding a document is refused with 400. service_tier, inference_geo and speed are ignored.",
     "security": [
      {
       "anthropicKey": []
@@ -282,7 +282,7 @@
       "name": "anthropic-version",
       "in": "header",
       "required": false,
-      "description": "Optional. Claude gets this value, or 2023-06-01 when it is absent; the converted requests do not carry it.",
+      "description": "Optional; 2023-06-01 when absent.",
       "schema": {
        "type": "string",
        "example": "2023-06-01"
@@ -297,7 +297,7 @@
         "$ref": "#/components/schemas/MessagesRequest"
        },
        "example": {
-        "model": "claude-sonnet-5-5",
+        "model": "topx-arc",
         "max_tokens": 256,
         "messages": [
          {
@@ -311,7 +311,7 @@
     },
     "responses": {
      "200": {
-      "description": "The answer as a Messages object: Claude's unchanged, the other models' converted from Chat Completions or Responses.",
+      "description": "The answer as a Messages object, in the body or as server-sent events; model is the topx- ID you sent.",
       "content": {
        "application/json": {
         "schema": {
@@ -327,7 +327,7 @@
       }
      },
      "400": {
-      "description": "The body failed validation; the message says which field.",
+      "description": "The body failed validation; the message says which field. A model of another kind (for example an image model on a text endpoint) answers \"The model topx-… is not served by this endpoint.\"",
       "content": {
        "application/json": {
         "schema": {
@@ -357,7 +357,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is a Cyber model and the account has no Cyber access (code and reason cyber_access_required), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -377,7 +377,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -396,7 +396,7 @@
     ],
     "operationId": "createImage",
     "summary": "Image generation",
-    "description": "OpenAI Images for gpt-image-2.6-sunburst and gpt-image-2.6-flare. Billed per image by the longest edge of the delivered image: $0.03 at the 1K tier (up to 1024), $0.05 at the 2K tier (up to 2048), $0.20 at the 4K tier (above 2048). n multiplies the fee and may be 1 to 128.",
+    "description": "OpenAI Images for topx-image-fast (fast) and topx-image (detailed). Billed per image by the longest edge of the delivered image: the 1K tier (up to 1024), the 2K tier (up to 2048) or the 4K tier (above 2048), each at its own price in GET /api/pricing (price.sizes). n multiplies the fee and may be 1 to 128.",
     "requestBody": {
      "required": true,
      "content": {
@@ -405,7 +405,7 @@
         "$ref": "#/components/schemas/ImageRequest"
        },
        "example": {
-        "model": "gpt-image-2.6-flare",
+        "model": "topx-image",
         "prompt": "A lighthouse at dawn, watercolour",
         "size": "1024x1024",
         "n": 1
@@ -415,7 +415,7 @@
     },
     "responses": {
      "200": {
-      "description": "The provider's image response: data[] with url or b64_json.",
+      "description": "The image response: data[] with url or b64_json.",
       "content": {
        "application/json": {
         "schema": {
@@ -426,7 +426,7 @@
       }
      },
      "400": {
-      "description": "The body failed validation; the message says which field.",
+      "description": "The body failed validation; the message says which field. A model of another kind (for example an image model on a text endpoint) answers \"The model topx-… is not served by this endpoint.\"",
       "content": {
        "application/json": {
         "schema": {
@@ -456,7 +456,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -476,7 +476,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -495,7 +495,7 @@
     ],
     "operationId": "editImage",
     "summary": "Image edit",
-    "description": "OpenAI image edits (multipart form) for the GPT Image 2.6 models; priced like generation by the size tier.",
+    "description": "OpenAI image edits (multipart form) for topx-image-fast and topx-image: priced like generation by the size tier, plus the input image tokens per 1M (price.image_input in GET /api/pricing).",
     "requestBody": {
      "required": true,
      "content": {
@@ -511,8 +511,8 @@
          "model": {
           "type": "string",
           "enum": [
-           "gpt-image-2.6-sunburst",
-           "gpt-image-2.6-flare"
+           "topx-image-fast",
+           "topx-image"
           ]
          },
          "image": {
@@ -538,7 +538,7 @@
     },
     "responses": {
      "200": {
-      "description": "The provider's image response.",
+      "description": "The image response: data[] with url or b64_json.",
       "content": {
        "application/json": {
         "schema": {
@@ -549,7 +549,7 @@
       }
      },
      "400": {
-      "description": "The body failed validation; the message says which field.",
+      "description": "The body failed validation; the message says which field. A model of another kind (for example an image model on a text endpoint) answers \"The model topx-… is not served by this endpoint.\"",
       "content": {
        "application/json": {
         "schema": {
@@ -579,7 +579,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -599,7 +599,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -618,7 +618,7 @@
     ],
     "operationId": "createVideo",
     "summary": "Video generation",
-    "description": "Submit a grok-imagine-video-1.5 job. Billed per requested second at the moment the provider accepts the job: $0.05 at 480p, $0.10 at 720p, $0.20 at 1080p. A failed job is refunded on the first poll that sees the failure.",
+    "description": "Submit a topx-video job: text-to-video, or image-to-video with image. Billed per requested second when the job is accepted, at the price of the resolution in GET /api/pricing (price.resolutions). A failed job is refunded on the first poll that sees the failure.",
     "requestBody": {
      "required": true,
      "content": {
@@ -627,7 +627,7 @@
         "$ref": "#/components/schemas/VideoRequest"
        },
        "example": {
-        "model": "grok-imagine-video-1.5",
+        "model": "topx-video",
         "prompt": "A paper boat drifting down a rain gutter",
         "duration": 8,
         "resolution": "720p"
@@ -637,7 +637,7 @@
     },
     "responses": {
      "200": {
-      "description": "The accepted job: request_id and model.",
+      "description": "The accepted job: request_id and model (topx-video).",
       "content": {
        "application/json": {
         "schema": {
@@ -656,7 +656,7 @@
       }
      },
      "400": {
-      "description": "The body failed validation; the message says which field.",
+      "description": "The body failed validation; the message says which field. A model of another kind (for example an image model on a text endpoint) answers \"The model topx-… is not served by this endpoint.\"",
       "content": {
        "application/json": {
         "schema": {
@@ -686,7 +686,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -706,7 +706,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -725,7 +725,7 @@
     ],
     "operationId": "getVideo",
     "summary": "Video job status",
-    "description": "The provider's status document. pending, queued, processing, running and in_progress mean keep polling; done, failed and expired are final. Any key of the same account can poll.",
+    "description": "The job's status document; model is topx-video. pending, queued, processing, running and in_progress mean keep polling; done, failed and expired are final. Any key of the same account can poll.",
     "parameters": [
      {
       "name": "request_id",
@@ -827,20 +827,20 @@
   "/v1/systemone": {
    "post": {
     "tags": [
-     "TypeSafe"
+     "Decision"
     ],
-    "operationId": "systemOne",
-    "summary": "System One (Jev)",
-    "description": "TypeSafe's System One: typed questions about a state, answered with probabilities (or, for Box, the edges of a box in an image) instead of text. Model jev-1.14.0; jev-latest and jev-preview are accepted and answered by jev-1.14.0. $0.055 per 1M input tokens, image tokens included, output free; a request the standby line answers, only when the main line fails, bills $0.058. /v1/system_one is accepted as a second spelling. The body must carry model, state and a non-empty questions object; state and questions together are at most 1 MiB, the whole body at most 32 MiB, and assets at most 1,024 images with reference strings of at most 1,024 bytes each and 64 KiB together. Images (PNG or JPEG) are listed once in assets under a reference string and placed by writing that reference in the state, an instruction or a criterion; send them base64-encoded in the JSON body or as file parts of a multipart/form-data body whose first part, named request, holds the JSON. Images and Box questions are an experimental TypeSafe feature: the relay adds the TypeSafe-Danger-Zone-Images header the provider requires, so it is optional here.",
+    "operationId": "createDecision",
+    "summary": "Decision (topx-decision)",
+    "description": "topx-decision answers typed questions about a state with probabilities (or, for box, the edges of a box in an image) instead of text. Billed per 1M input tokens, image tokens included, at the price in GET /api/pricing; output is free. /v1/system_one is accepted as a second spelling. The body must carry model, state and a non-empty questions object; state and questions together are at most 1 MiB, the whole body at most 32 MiB, and assets at most 1,024 images with reference strings of at most 1,024 bytes each and 64 KiB together. Images (PNG or JPEG) are listed once in assets under a reference string and placed by writing that reference in the state, an instruction or a criterion; send them base64-encoded in the JSON body or as file parts of a multipart/form-data body whose first part, named request, holds the JSON. Images and box questions are experimental.",
     "requestBody": {
      "required": true,
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/SystemOneRequest"
+        "$ref": "#/components/schemas/DecisionRequest"
        },
        "example": {
-        "model": "jev-1.14.0",
+        "model": "topx-decision",
         "state": "I have asked three times now. Can I please just talk to a real person?",
         "questions": {
          "is_human_escalation": {
@@ -858,7 +858,7 @@
         ],
         "properties": {
          "request": {
-          "$ref": "#/components/schemas/SystemOneRequest",
+          "$ref": "#/components/schemas/DecisionRequest",
           "description": "The JSON body; must be the first part. Each asset names its file part in part."
          }
         },
@@ -878,14 +878,14 @@
     },
     "responses": {
      "200": {
-      "description": "TypeSafe's answers, unchanged, with usage. usage.input_tokens includes the tokens of every image (about ceil(width/28) x ceil(height/28) x 2 per use).",
+      "description": "The answers, with usage. usage.input_tokens includes the tokens of every image (about ceil(width/28) x ceil(height/28) x 2 per use).",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/SystemOneResponse"
+         "$ref": "#/components/schemas/DecisionResponse"
         },
         "example": {
-         "model": "jev-1.14.0",
+         "model": "topx-decision",
          "answers": {
           "is_human_escalation": {
            "type": "noul",
@@ -901,17 +901,17 @@
       }
      },
      "422": {
-      "description": "TypeSafe's validation detail, as written. Nothing is charged.",
+      "description": "The model's validation detail. Nothing is charged.",
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/SystemOneProviderError"
+         "$ref": "#/components/schemas/DecisionModelError"
         }
        }
       }
      },
      "400": {
-      "description": "The body failed the relay's checks (Error), or TypeSafe rejected it: an image it cannot read or outside its size limits, an asset nobody references, a request over the context length (SystemOneProviderError). Nothing is charged.",
+      "description": "The body failed TopxAI's checks (Error), or the model rejected it: an image it cannot read or outside its size limits, an asset nobody references, a request over the context length (DecisionModelError). Nothing is charged.",
       "content": {
        "application/json": {
         "schema": {
@@ -920,7 +920,7 @@
            "$ref": "#/components/schemas/Error"
           },
           {
-           "$ref": "#/components/schemas/SystemOneProviderError"
+           "$ref": "#/components/schemas/DecisionModelError"
           }
          ]
         }
@@ -928,7 +928,7 @@
       }
      },
      "413": {
-      "description": "The body is over 32 MiB (Error), or TypeSafe found an image or all images together over its size limits (SystemOneProviderError). Nothing is charged.",
+      "description": "The body is over 32 MiB (Error), or an image, or all images together, are over the model's size limits (DecisionModelError). Nothing is charged.",
       "content": {
        "application/json": {
         "schema": {
@@ -937,7 +937,7 @@
            "$ref": "#/components/schemas/Error"
           },
           {
-           "$ref": "#/components/schemas/SystemOneProviderError"
+           "$ref": "#/components/schemas/DecisionModelError"
           }
          ]
         }
@@ -965,7 +965,7 @@
       }
      },
      "403": {
-      "description": "The model is not sold here, is not on this key's route, or is excluded by the key's model limits.",
+      "description": "The model is not offered (reason model_not_offered), is not a TopxAI model ID (reason model_upgrade_required: switch to a topx- model), is not on this key's route, or is excluded by the key's model limits.",
       "content": {
        "application/json": {
         "schema": {
@@ -985,7 +985,7 @@
       }
      },
      "503": {
-      "description": "No line can serve the model right now, or the provider is overloaded; retry.",
+      "description": "The model cannot take the request right now; retry.",
       "content": {
        "application/json": {
         "schema": {
@@ -994,21 +994,7 @@
        }
       }
      }
-    },
-    "parameters": [
-     {
-      "name": "TypeSafe-Danger-Zone-Images",
-      "in": "header",
-      "required": false,
-      "description": "TypeSafe's opt-in for images and Box questions. Optional on TopxAI: the relay sends it whenever the request carries assets or a Box question.",
-      "schema": {
-       "type": "string",
-       "enum": [
-        "true"
-       ]
-      }
-     }
-    ]
+    }
    }
   },
   "/v1/models": {
@@ -1018,7 +1004,7 @@
     ],
     "operationId": "listModels",
     "summary": "Models this key can call",
-    "description": "The OpenAI model list, filtered to the models the key's route serves.",
+    "description": "The model list in the OpenAI format: the topx- IDs this key can call. A Cyber model is left out when the account has no Cyber access.",
     "responses": {
      "200": {
       "description": "The list.",
@@ -1037,13 +1023,25 @@
             "type": "object",
             "properties": {
              "id": {
-              "type": "string"
+              "type": "string",
+              "description": "A topx- model ID."
              },
              "object": {
-              "type": "string"
+              "type": "string",
+              "const": "model"
+             },
+             "created": {
+              "type": "integer"
              },
              "owned_by": {
-              "type": "string"
+              "type": "string",
+              "example": "topxai"
+             },
+             "supported_endpoint_types": {
+              "type": "array",
+              "items": {
+               "type": "string"
+              }
              }
             }
            }
@@ -1073,11 +1071,11 @@
     ],
     "operationId": "getPricing",
     "security": [],
-    "summary": "The price table",
-    "description": "Every model with its route prices in USD (per 1M tokens, per image by size, per second by resolution), the routes it is enabled on, the endpoints that serve it, the provider's list price for comparison and the route an Auto-route key would pick. The same data as https://api.topxai.xyz/pricing.",
+    "summary": "The TopxAI price list",
+    "description": "The TopxAI price list, the same data as https://api.topxai.xyz/pricing. topx_models[] holds every TopxAI model with its one price in USD (per 1M tokens, per image by size class, per second by resolution), the endpoints that serve it, its limits and capabilities, and the access rule of the Cyber models. topx_only is true once only TopxAI models are public; data[] then carries only topx- rows, in the older catalogue shape, for older clients. Read topx_models; the other members are kept for older clients.",
     "responses": {
      "200": {
-      "description": "The catalogue.",
+      "description": "The price list.",
       "content": {
        "application/json": {
         "schema": {
@@ -1086,13 +1084,27 @@
           "success": {
            "type": "boolean"
           },
+          "topx_models": {
+           "type": "array",
+           "description": "Every TopxAI model, in listing order.",
+           "items": {
+            "$ref": "#/components/schemas/TopxModel"
+           }
+          },
+          "topx_only": {
+           "type": "boolean",
+           "description": "true once only TopxAI models are public; data[] then carries only topx- rows."
+          },
           "data": {
            "type": "array",
+           "description": "The older catalogue shape, kept for older clients; read topx_models instead.",
            "items": {
-            "$ref": "#/components/schemas/PricingModel"
+            "type": "object",
+            "additionalProperties": true
            }
           }
-         }
+         },
+         "additionalProperties": true
         }
        }
       }
@@ -1122,7 +1134,7 @@
     "type": "apiKey",
     "in": "header",
     "name": "x-api-key",
-    "description": "The same TopxAI key, the way the Anthropic SDK sends it."
+    "description": "The same TopxAI key as x-api-key, the way Anthropic-compatible SDKs send it."
    }
   },
   "schemas": {
@@ -1145,6 +1157,10 @@
          "integer",
          "null"
         ]
+       },
+       "reason": {
+        "type": "string",
+        "description": "On some 403s: model_not_offered, model_upgrade_required or cyber_access_required."
        }
       }
      }
@@ -1152,22 +1168,15 @@
    },
    "TextModel": {
     "type": "string",
-    "description": "A catalogue text model.",
+    "description": "A TopxAI text model. topx-pip, topx-arc and topx-orb: fast, balanced and most capable. topx-pip-cyber, topx-arc-cyber and topx-orb-cyber are privately deployed by TopxAI on TopxAI's own compute cluster, for security research, and need Cyber access (otherwise 403 with code and reason cyber_access_required); topx-arc-cyber takes text only, and an attachment reaches it as a short text note. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Limits and capabilities per model: /api/pricing.",
     "enum": [
-     "claude-fable-5-2",
-     "claude-sonnet-5-5",
-     "claude-opus-5-5",
-     "claude-haiku-5-5",
-     "gpt-6.2-astra",
-     "gpt-6.2-sol",
-     "gpt-6.1-terra",
-     "grok-4.7",
-     "gemini-4-neon",
-     "GLM-5.3-Abliterated",
-     "GLM-5.3-Flash-Abliterated",
-     "kimi-k3.1-pro-Abliterated",
-     "deepseek-flash-Abliterated",
-     "deepseek-flash-fast"
+     "topx-pip",
+     "topx-arc",
+     "topx-orb",
+     "topx-pip-cyber",
+     "topx-arc-cyber",
+     "topx-orb-cyber",
+     "topx-preview"
     ]
    },
    "ChatMessage": {
@@ -1200,7 +1209,7 @@
         }
        }
       ],
-      "description": "Text, or content parts (text, image_url) as the provider defines them."
+      "description": "Text, or content parts (text, image_url) in the Chat Completions format."
      },
      "name": {
       "type": "string"
@@ -1257,13 +1266,16 @@
        "additionalProperties": true
       }
      },
-     "tool_choice": {},
+     "tool_choice": {
+      "description": "A forced call (required or a named function) is honoured only where capabilities.forced_tool_choice in /api/pricing is true; elsewhere send auto."
+     },
      "response_format": {
       "type": "object",
       "additionalProperties": true
      },
      "reasoning_effort": {
-      "type": "string"
+      "type": "string",
+      "description": "Read the efforts a model takes from capabilities.reasoning in /api/pricing."
      },
      "stop": {},
      "user": {
@@ -1271,7 +1283,7 @@
      }
     },
     "additionalProperties": true,
-    "description": "OpenAI's Chat Completions body; fields not listed pass through to the provider."
+    "description": "The Chat Completions body; fields not listed pass through unchanged."
    },
    "ChatCompletionResponse": {
     "type": "object",
@@ -1335,14 +1347,12 @@
      "model": {
       "type": "string",
       "enum": [
-       "gpt-6.2-astra",
-       "gpt-6.2-sol",
-       "gpt-6.1-terra",
-       "grok-4.7",
-       "GLM-5.3-Flash-Abliterated",
-       "kimi-k3.1-pro-Abliterated",
-       "deepseek-flash-Abliterated",
-       "deepseek-flash-fast"
+       "topx-pip",
+       "topx-arc",
+       "topx-orb",
+       "topx-pip-cyber",
+       "topx-orb-cyber",
+       "topx-preview"
       ]
      },
      "input": {
@@ -1361,7 +1371,7 @@
      },
      "instructions": {
       "type": "string",
-      "description": "The system prompt. When it is missing or blank, input has no system or developer item and no stored prompt is named, gpt-6.2-astra, gpt-6.2-sol and gpt-6.1-terra are sent \"You are a helpful assistant.\" so the provider does not add its own longer prompt. On the Abliterated models a short TopxAI deployment note goes ahead of these instructions. Either way the answer echoes the value the request sent."
+      "description": "The system prompt. The TopxAI system prompt goes ahead of it; the answer echoes the value the request sent."
      },
      "stream": {
       "type": "boolean"
@@ -1395,7 +1405,7 @@
      },
      "max_tokens": {
       "type": "integer",
-      "description": "Without it, Claude and DeepSeek get the model's output limit and the other models are sent no cap."
+      "description": "Optional here; max_output in /api/pricing is the largest value a model takes."
      },
      "messages": {
       "type": "array",
@@ -1419,7 +1429,7 @@
       }
      },
      "system": {
-      "description": "A system prompt as a string or content blocks. TopxAI adds none of its own, except that a GPT request converted to Responses without a system prompt is sent the instructions \"You are a helpful assistant.\" so the provider does not add its own longer prompt, and that the Abliterated models get a short TopxAI deployment note ahead of this prompt.",
+      "description": "A system prompt as a string or content blocks. The TopxAI system prompt goes ahead of it (about 315 tokens, about 500 on the Cyber models, billed as input tokens); a persona your prompt sets is kept.",
       "oneOf": [
        {
         "type": "string"
@@ -1463,8 +1473,8 @@
      "model": {
       "type": "string",
       "enum": [
-       "gpt-image-2.6-sunburst",
-       "gpt-image-2.6-flare"
+       "topx-image-fast",
+       "topx-image"
       ]
      },
      "prompt": {
@@ -1472,7 +1482,7 @@
      },
      "size": {
       "type": "string",
-      "description": "WIDTHxHEIGHT with a plain x; omitted or auto is pinned to 1024x1024. The longest edge picks the 1K, 2K or 4K tier. The supplier can deliver another size; the delivered size is what is billed.",
+      "description": "WIDTHxHEIGHT with a plain x; omitted or auto is pinned to 1024x1024. The longest edge picks the 1K, 2K or 4K tier. The model can deliver another size; the delivered size is what is billed.",
       "example": "1024x1024"
      },
      "n": {
@@ -1500,7 +1510,7 @@
     "properties": {
      "model": {
       "type": "string",
-      "const": "grok-imagine-video-1.5"
+      "const": "topx-video"
      },
      "prompt": {
       "type": "string"
@@ -1522,7 +1532,7 @@
       "default": "480p"
      },
      "image": {
-      "description": "Image-to-video input, as xAI defines it."
+      "description": "Image-to-video input: the image to animate."
      },
      "reference_images": {
       "type": "array",
@@ -1537,7 +1547,7 @@
     },
     "additionalProperties": true
    },
-   "SystemOneQuestion": {
+   "DecisionQuestion": {
     "type": "object",
     "required": [
      "type",
@@ -1582,7 +1592,7 @@
     },
     "additionalProperties": true
    },
-   "SystemOneRequest": {
+   "DecisionRequest": {
     "type": "object",
     "required": [
      "model",
@@ -1593,9 +1603,7 @@
      "model": {
       "type": "string",
       "enum": [
-       "jev-1.14.0",
-       "jev-latest",
-       "jev-preview"
+       "topx-decision"
       ]
      },
      "state": {
@@ -1616,20 +1624,20 @@
       "type": "object",
       "minProperties": 1,
       "additionalProperties": {
-       "$ref": "#/components/schemas/SystemOneQuestion"
+       "$ref": "#/components/schemas/DecisionQuestion"
       }
      },
      "assets": {
       "type": "object",
       "description": "Images keyed by reference string. Every reference must appear in the state, an instruction or a criterion; each appearance adds the image again.",
       "additionalProperties": {
-       "$ref": "#/components/schemas/SystemOneAsset"
+       "$ref": "#/components/schemas/DecisionAsset"
       }
      }
     },
     "additionalProperties": true
    },
-   "SystemOneAsset": {
+   "DecisionAsset": {
     "type": "object",
     "properties": {
      "type": {
@@ -1649,7 +1657,7 @@
      },
      "data_base64": {
       "type": "string",
-      "description": "The image file, standard base64 with padding, no data: prefix. PNG or JPEG, 280 to 1568 pixels on each side as measured on 2026-10-16 (TypeSafe documents 256)."
+      "description": "The image file, standard base64 with padding, no data: prefix. PNG or JPEG, 280 to 1568 pixels on each side."
      },
      "part": {
       "type": "string",
@@ -1658,7 +1666,7 @@
     },
     "additionalProperties": false
    },
-   "SystemOneResponse": {
+   "DecisionResponse": {
     "type": "object",
     "properties": {
      "model": {
@@ -1685,9 +1693,9 @@
     },
     "additionalProperties": true
    },
-   "SystemOneProviderError": {
+   "DecisionModelError": {
     "type": "object",
-    "description": "TypeSafe's own error body, passed through as written (the channel key and upstream hosts removed).",
+    "description": "The decision model's own error body.",
     "properties": {
      "detail": {
       "description": "An object with error_type and message, or a list of field errors.",
@@ -1703,8 +1711,9 @@
     },
     "additionalProperties": true
    },
-   "RoutePrice": {
+   "ModelPrice": {
     "type": "object",
+    "description": "A model's one price in USD, whichever deployment serves the request, the same at any prompt length and any hour. A TopxAI model's price can change, so read it from this feed rather than storing it.",
     "properties": {
      "unit": {
       "type": "string",
@@ -1716,43 +1725,32 @@
       ]
      },
      "input": {
-      "type": "number"
+      "type": "number",
+      "description": "Per 1M input tokens."
      },
      "output": {
-      "type": "number"
+      "type": "number",
+      "description": "Per 1M output tokens."
      },
      "cache_read": {
-      "type": "number"
+      "type": "number",
+      "description": "Per 1M tokens read from the prompt cache."
      },
      "cache_write": {
-      "type": "number"
+      "type": "number",
+      "description": "Per 1M tokens written to the 5-minute prompt cache."
      },
      "cache_write_1h": {
-      "type": "number"
+      "type": "number",
+      "description": "Per 1M tokens written to the 1-hour prompt cache."
      },
      "long_context": {
       "type": "object",
+      "description": "Not set on any current price: every price is the same at any prompt length. When present, the prices for the whole request once its input reaches min_input_tokens.",
       "properties": {
        "min_input_tokens": {
         "type": "integer"
        },
-       "input": {
-        "type": "number"
-       },
-       "output": {
-        "type": "number"
-       }
-      },
-      "additionalProperties": true
-     },
-     "backup": {
-      "type": "object",
-      "description": "The tariff, USD per 1M tokens, billed for a request the backup deployment answers, which happens only when the main deployment fails before answering. Every lane of such a request bills at these rates; an omitted cache or media lane falls back to this tariff's input (or output) rate. Present only on models that keep a backup deployment.",
-      "required": [
-       "input",
-       "output"
-      ],
-      "properties": {
        "input": {
         "type": "number"
        },
@@ -1767,94 +1765,77 @@
        },
        "cache_write_1h": {
         "type": "number"
-       },
-       "image_input": {
-        "type": "number"
-       },
-       "image_output": {
-        "type": "number"
-       },
-       "audio_input": {
-        "type": "number"
-       },
-       "audio_output": {
-        "type": "number"
        }
       },
       "additionalProperties": true
      },
      "sizes": {
       "type": "object",
+      "description": "per_image: USD per image by size class (1k, 2k, 4k).",
       "additionalProperties": {
        "type": "number"
       }
      },
      "resolutions": {
       "type": "object",
+      "description": "per_second: USD per second by resolution (480p, 720p, 1080p).",
       "additionalProperties": {
        "type": "number"
       }
      },
-     "unit_price": {
-      "type": "number"
+     "image_input": {
+      "type": "number",
+      "description": "Per 1M input image tokens (image edits)."
+     },
+     "web_search": {
+      "type": "number",
+      "description": "Per web search the model runs."
      }
     },
     "additionalProperties": true
    },
-   "PricingModel": {
+   "TopxModel": {
     "type": "object",
     "properties": {
      "model_name": {
+      "type": "string",
+      "description": "The topx- ID to send as model."
+     },
+     "display_name": {
       "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "text",
+       "image",
+       "video",
+       "systemone"
+      ],
+      "description": "Which endpoints to call; systemone is topx-decision on /v1/systemone."
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "cyber",
+        "preview"
+       ]
+      },
+      "description": "cyber: needs Cyber access. preview: no stability or cache-hit guarantee."
      },
      "description": {
       "type": "string"
-     },
-     "notice": {
-      "type": "string"
-     },
-     "enable_groups": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
      },
      "supported_endpoint_types": {
       "type": "array",
       "items": {
        "type": "string"
-      }
+      },
+      "description": "The formats the model takes (anthropic, openai, openai-response, image-generation, image-edit, video-generation, systemone), the preferred one first."
      },
-     "route_prices": {
-      "type": "object",
-      "additionalProperties": {
-       "$ref": "#/components/schemas/RoutePrice"
-      }
-     },
-     "reference_price": {
-      "$ref": "#/components/schemas/RoutePrice"
-     },
-     "reference_price_source": {
-      "type": "object",
-      "properties": {
-       "kind": {
-        "type": "string"
-       },
-       "name": {
-        "type": "string"
-       },
-       "url": {
-        "type": "string"
-       },
-       "verified_at": {
-        "type": "string"
-       },
-       "model": {
-        "type": "string"
-       }
-      }
-     },
-     "auto_route": {
+     "preferred_endpoint_type": {
       "type": "string"
      },
      "context_window": {
@@ -1864,9 +1845,154 @@
      "max_output": {
       "type": "integer",
       "description": "Maximum output tokens; omitted when unknown or not applicable."
+     },
+     "capabilities": {
+      "type": "object",
+      "properties": {
+       "vision": {
+        "type": "boolean"
+       },
+       "pdf_input": {
+        "type": "boolean"
+       },
+       "forced_tool_choice": {
+        "type": "boolean",
+        "description": "false: a tool_choice that forces a call is refused or ignored; send auto or none."
+       },
+       "web_search": {
+        "type": "boolean"
+       },
+       "mid_conversation_system": {
+        "type": "boolean",
+        "description": "true: a role system message inside messages is kept where it stands on every model the entry may answer with (on Messages, right after a user turn and before an assistant turn or the end). false: put it in the top-level system or a user turn."
+       },
+       "prompt_cache": {
+        "type": "object",
+        "properties": {
+         "family": {
+          "type": "string",
+          "enum": [
+           "anthropic",
+           "automatic",
+           "none"
+          ],
+          "description": "anthropic: send cache_control breakpoints. automatic: the prefix is cached without markers. none: no prompt cache."
+         },
+         "one_hour": {
+          "type": "boolean",
+          "description": "The 1-hour cache write (ttl 1h) is available."
+         }
+        }
+       },
+       "reasoning": {
+        "type": "object",
+        "description": "Omitted when the model takes no reasoning effort.",
+        "properties": {
+         "efforts": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "default_effort": {
+          "type": "string"
+         },
+         "wire_format": {
+          "type": "string",
+          "enum": [
+           "messages",
+           "chat",
+           "responses"
+          ],
+          "description": "How to send the effort on the preferred format: messages output_config.effort, chat reasoning_effort, responses reasoning.effort."
+         }
+        }
+       }
+      },
+      "additionalProperties": true
+     },
+     "access_rule": {
+      "type": "object",
+      "description": "Present on the Cyber models: an account with the cyber tag or an active Max or Ultra plan period may call them; others get 403 with code and reason cyber_access_required.",
+      "properties": {
+       "requires": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "kind": {
+           "type": "string",
+           "enum": [
+            "tag",
+            "plan"
+           ]
+          },
+          "label": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "url": {
+        "type": "string"
+       }
+      }
+     },
+     "price": {
+      "$ref": "#/components/schemas/ModelPrice"
+     },
+     "failover": {
+      "type": "boolean",
+      "description": "More than one deployment can serve the model; the price is the same whichever serves."
      }
     },
-    "additionalProperties": true
+    "additionalProperties": true,
+    "example": {
+     "model_name": "topx-arc",
+     "display_name": "TopxAI Arc",
+     "kind": "text",
+     "tags": [],
+     "description": "Balanced text model for coding, analysis and agents.",
+     "supported_endpoint_types": [
+      "anthropic",
+      "openai"
+     ],
+     "preferred_endpoint_type": "anthropic",
+     "context_window": 1000000,
+     "max_output": 128000,
+     "capabilities": {
+      "vision": true,
+      "pdf_input": true,
+      "forced_tool_choice": false,
+      "web_search": false,
+      "mid_conversation_system": true,
+      "prompt_cache": {
+       "family": "anthropic",
+       "one_hour": true
+      },
+      "reasoning": {
+       "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ],
+       "default_effort": "medium",
+       "wire_format": "messages"
+      }
+     },
+     "price": {
+      "unit": "per_million_tokens",
+      "input": 3.2,
+      "output": 12,
+      "cache_read": 0.16,
+      "cache_write": 4,
+      "cache_write_1h": 3.2,
+      "web_search": 0.01
+     },
+     "failover": true
+    }
    }
   }
  }

@@ -1,13 +1,13 @@
 # Image generation
 
-> gpt-image-2.6-sunburst and -flare: the two endpoints, the 1K and 2K per-image prices, how the size tier is chosen, and where the image link comes from.
+> topx-image-fast and topx-image: the two endpoints, per-image prices by size class, edits with reference images, n, and where the image link comes from.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/image-generation (in Chinese: https://api.topxai.xyz/docs/image-generation?lang=zh).
 
 It covers:
 
-- Route and endpoints
-- Price and size tiers
+- Key and endpoints
+- Price and size classes
 - Reference images and edits
 - Where the image link comes from
 

@@ -1,6 +1,6 @@
 # Zed with TopxAI: OpenAI- and Anthropic-compatible providers
 
-> Add TopxAI to Zed as an openai_compatible provider for GPT, Grok, Kimi and GLM, and as an anthropic_compatible provider for Claude, in settings.json.
+> Add TopxAI to Zed in settings.json as an openai_compatible provider and as an anthropic_compatible provider with prompt caching.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/use-topxai-with-zed (in Chinese: https://api.topxai.xyz/docs/use-topxai-with-zed?lang=zh).
 

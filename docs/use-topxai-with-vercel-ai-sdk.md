@@ -1,6 +1,6 @@
 # Vercel AI SDK with TopxAI: createOpenAI, createAnthropic and openai-compatible
 
-> Create an AI SDK provider with baseURL https://api.topxai.xyz/v1 and a TopxAI key, then use generateText or streamText with any catalogue model.
+> Create an AI SDK provider with baseURL https://api.topxai.xyz/v1 and a TopxAI key, then use generateText or streamText with any TopxAI text model.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/use-topxai-with-vercel-ai-sdk (in Chinese: https://api.topxai.xyz/docs/use-topxai-with-vercel-ai-sdk?lang=zh).
 

@@ -1,13 +1,14 @@
 """Chat Completions through TopxAI with the OpenAI SDK.
 
-Any text model on the catalogue works here (Claude, GPT, Grok, GLM, Kimi);
-the key goes where the provider's key would go.
+Every TopxAI text model works here (topx-pip, topx-arc, topx-orb and the
+others on https://api.topxai.xyz/pricing); the TopxAI key goes where the
+OpenAI key would go.
 """
 from openai import OpenAI
 
 client = OpenAI(base_url="https://api.topxai.xyz/v1", api_key="sk-...")
 reply = client.chat.completions.create(
-    model="claude-sonnet-5",
+    model="topx-arc",
     messages=[{"role": "user", "content": "Say hello in one sentence."}],
 )
 print(reply.choices[0].message.content)

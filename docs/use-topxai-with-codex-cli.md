@@ -1,6 +1,6 @@
 # Codex CLI custom model provider: model_providers in config.toml for TopxAI
 
-> Configure Codex CLI for TopxAI with an API key and a model such as gpt-6.2-sol, gpt-6.2-astra or grok-4.7. Includes the installer and manual setup.
+> Configure Codex CLI for TopxAI with an API key and a model such as topx-arc, topx-orb or topx-pip. Includes the installer and manual setup.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/use-topxai-with-codex-cli (in Chinese: https://api.topxai.xyz/docs/use-topxai-with-codex-cli?lang=zh).
 

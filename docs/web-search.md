@@ -1,12 +1,12 @@
-# Web search: which models search and what a search costs
+# Web search on TopxAI models: when a search runs and what it costs
 
-> Claude, GPT-6 and Grok 4.7 can search the web. Each search costs the provider’s own fee, $0.01 or $0.005, on top of the tokens.
+> No TopxAI model promises web search. topx-pip, topx-arc and topx-orb list a fee per search, charged only for a search that runs; the pages read bill as input.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/web-search (in Chinese: https://api.topxai.xyz/docs/web-search?lang=zh).
 
 It covers:
 
-- Which models search
+- How to ask for a search
 - How searches are counted
 - Where you see the charge
 - Example
