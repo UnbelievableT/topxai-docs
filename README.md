@@ -60,19 +60,19 @@ The [API reference](docs/api-reference.md) lists what each endpoint takes and ho
 
 ## Models
 
-As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-05: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
+As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-10: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
 
 | Model | Name | What it is | Endpoint types |
 | --- | --- | --- | --- |
-| `topx-pip` | TopxAI Pip | Fast, low-cost text model for everyday tasks. | `anthropic`, `openai` |
-| `topx-arc` | TopxAI Arc | Balanced text model for coding, analysis and agents. | `anthropic`, `openai` |
-| `topx-orb` | TopxAI Orb | Most capable text model for the hardest tasks. | `anthropic`, `openai` |
+| `topx-pip` | TopxAI Pip | Short, simple tasks: data extraction from documents, short summaries, labels and tags, typo and grammar fixes, training and learning materials, and chat. | `openai`, `openai-response`, `anthropic` |
+| `topx-arc` | TopxAI Arc | Everyday writing and documents: drafting, mark-up and contract work, finance and accounting, math and statistics, actions in work tools, and web look-up and tool help. | `anthropic`, `openai`, `openai-response` |
+| `topx-orb` | TopxAI Orb | Multi-step or high-stakes work: visual design and slides, coding, and data analysis. | `anthropic`, `openai`, `openai-response` |
 | `topx-pip-cyber` | TopxAI Pip Cyber | Fast text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `openai-response`, `anthropic` |
 | `topx-arc-cyber` | TopxAI Arc Cyber | Text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `anthropic` |
 | `topx-orb-cyber` | TopxAI Orb Cyber | Most capable text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `openai-response`, `anthropic` |
-| `topx-image-fast` | TopxAI Image Fast | Fast image generation and editing, billed per image. | `image-generation`, `image-edit`, `openai` |
-| `topx-image` | TopxAI Image | Detailed image generation and editing, billed per image. | `image-generation`, `image-edit`, `openai` |
-| `topx-video` | TopxAI Video | Video generation from text or an image, billed per second. | `video-generation` |
+| `topx-image-fast` | TopxAI Image Fast | Fast image generation and editing, billed per image. | `image-generation`, `image-edit` |
+| `topx-image` | TopxAI Image | Detailed image generation and editing, billed per image. | `image-generation`, `image-edit` |
+| `topx-video` | TopxAI Video | Video with sound from text, a first frame or reference images, billed per second. | `video-generation` |
 | `topx-decision` | TopxAI Decision | Typed judgments through POST /v1/systemone, billed per input token. | `systemone` |
 | `topx-preview` | TopxAI Preview | Preview model for trying a new model early. Stability and cache hits are not guaranteed. | `openai`, `openai-response`, `anthropic` |
 
@@ -123,7 +123,7 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 - [Cyber models: topx-pip-cyber, topx-arc-cyber and topx-orb-cyber](docs/cyber-models.md) — Three security-research text models with the refusal alignment removed, privately deployed by TopxAI on its own compute cluster: access, limits, prices.
 - [TopxAI Decision (topx-decision)](docs/decision-model.md) — Typed judgments with probabilities through POST /v1/systemone: question types, request and response, images, limits, errors and the price.
 - [Image generation](docs/image-generation.md) — topx-image-fast and topx-image: the two endpoints, per-image prices by size class, edits with reference images, n, and where the image link comes from.
-- [Video generation](docs/video-generation.md) — topx-video: submit a job, poll it, per-second prices by resolution, refunds on failure, and how forgotten jobs are refunded after 24 hours.
+- [Video generation](docs/video-generation.md) — topx-video: video from text, a first frame, last frame, keyframes, reference images or preset voices; what each allows, polling, per-second prices and refunds.
 
 ### Payments and credit
 

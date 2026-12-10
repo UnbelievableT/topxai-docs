@@ -618,7 +618,7 @@
     ],
     "operationId": "createVideo",
     "summary": "Video generation",
-    "description": "Submit a topx-video job: text-to-video, or image-to-video with image. Billed per requested second when the job is accepted, at the price of the resolution in GET /api/pricing (price.resolutions). A failed job is refunded on the first poll that sees the failure.",
+    "description": "Submit a topx-video job with sound: from text alone, or with a first frame (image), a last frame, keyframes, reference images and preset voices. Billed per requested second when the job is accepted, at the price of the resolution in GET /api/pricing (price.resolutions), the same whatever pictures or voices are passed. A failed job is refunded on the first poll that sees the failure.",
     "requestBody": {
      "required": true,
      "content": {
@@ -725,7 +725,7 @@
     ],
     "operationId": "getVideo",
     "summary": "Video job status",
-    "description": "The job's status document; model is topx-video. pending, queued, processing, running and in_progress mean keep polling; done, failed and expired are final. Any key of the same account can poll.",
+    "description": "The job's status document; model is topx-video. pending, queued, processing, running and in_progress mean keep polling; done, failed and expired are final. Any key of the same account can poll. When the line cannot answer for a moment, a known job is reported from TopxAI's record (pending until it settles), so keep polling; 404 means the id is unknown to this account. The document carries no usage block.",
     "parameters": [
      {
       "name": "request_id",
@@ -778,7 +778,7 @@
     ],
     "operationId": "getVideoContent",
     "summary": "Video file",
-    "description": "The finished video.",
+    "description": "The finished video. 503 with Retry-After means the line cannot hand the file over just now; retry shortly. 410 means the file is not available: the job made no video, or the clip is no longer kept.",
     "parameters": [
      {
       "name": "request_id",
@@ -1529,23 +1529,124 @@
        "720p",
        "1080p"
       ],
-      "default": "480p"
+      "default": "480p",
+      "description": "1080p from the prompt alone or a first frame alone; with last_frame, keyframes, reference_images or reference_audios at most 720p (1080p answers 400)."
+     },
+     "aspect_ratio": {
+      "type": "string",
+      "enum": [
+       "16:9",
+       "9:16",
+       "1:1",
+       "4:3",
+       "3:4",
+       "3:2",
+       "2:3",
+       "21:9",
+       "5:2"
+      ],
+      "default": "16:9",
+      "description": "Frame shape of a clip made without a first frame; with image the clip keeps the image's shape."
      },
      "image": {
-      "description": "Image-to-video input: the image to animate."
+      "$ref": "#/components/schemas/VideoImage",
+      "description": "First frame: the clip opens on this picture (image-to-video). image_url, written as a plain string link or data URL, also works. Cannot be combined with reference_audios."
+     },
+     "last_frame": {
+      "$ref": "#/components/schemas/VideoImage",
+      "description": "Last frame the clip ends on; alone or with image."
+     },
+     "keyframes": {
+      "type": "array",
+      "maxItems": 4,
+      "description": "Frames the clip passes through: timestamp_s above 0 and below duration, on a 1/3-second grid, at least 1/3 s apart.",
+      "items": {
+       "type": "object",
+       "required": [
+        "image",
+        "timestamp_s"
+       ],
+       "properties": {
+        "image": {
+         "$ref": "#/components/schemas/VideoImage"
+        },
+        "timestamp_s": {
+         "type": "number"
+        }
+       }
+      }
      },
      "reference_images": {
       "type": "array",
-      "items": {}
+      "maxItems": 14,
+      "items": {
+       "$ref": "#/components/schemas/VideoImage"
+      },
+      "description": "Characters, products or styles to keep, named in the prompt as <IMAGE_0>, <IMAGE_1>…; with image also set, image is <IMAGE_0> and these start at <IMAGE_1>."
      },
-     "aspect_ratio": {
-      "type": "string"
+     "reference_audios": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Preset voices for the speech, named in the prompt as <AUDIO_0>, <AUDIO_1>…. Only preset voices are available (an own recording answers 400), and not together with image.",
+      "items": {
+       "type": "object",
+       "required": [
+        "voice_id"
+       ],
+       "properties": {
+        "voice_id": {
+         "type": "string",
+         "enum": [
+          "ara",
+          "eve",
+          "leo",
+          "rex",
+          "sal",
+          "altair",
+          "atlas",
+          "castor",
+          "carina",
+          "celeste",
+          "cosmo",
+          "helios",
+          "helix",
+          "iris",
+          "kepler",
+          "lumen",
+          "luna",
+          "lux",
+          "naksh",
+          "orion",
+          "perseus",
+          "rigel",
+          "sirius",
+          "ursa",
+          "zagan",
+          "zenith"
+         ]
+        }
+       }
+      }
      },
      "generate_audio": {
-      "type": "boolean"
+      "type": "boolean",
+      "default": true,
+      "description": "Clips have sound by default, with speech written in the prompt spoken in lip sync; false makes a silent clip with no audio track."
      }
     },
     "additionalProperties": true
+   },
+   "VideoImage": {
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "A public https link the line can fetch within a few seconds, or a base64 data URL (data:image/png;base64,…); PNG, JPEG or WebP."
+     }
+    }
    },
    "DecisionQuestion": {
     "type": "object",
@@ -1952,10 +2053,11 @@
      "display_name": "TopxAI Arc",
      "kind": "text",
      "tags": [],
-     "description": "Balanced text model for coding, analysis and agents.",
+     "description": "Everyday writing and documents: drafting, mark-up and contract work, finance and accounting, math and statistics, actions in work tools, and web look-up and tool help.",
      "supported_endpoint_types": [
       "anthropic",
-      "openai"
+      "openai",
+      "openai-response"
      ],
      "preferred_endpoint_type": "anthropic",
      "context_window": 1000000,
