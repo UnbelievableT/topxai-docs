@@ -1529,9 +1529,9 @@
      "n": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 128,
+      "maximum": 10,
       "default": 1,
-      "description": "Requested image count. If you request several images and receive one, you pay for one. Interrupting a stream before it finishes can incur the full requested count."
+      "description": "Requested image count. Each image is made by its own request, up to four at a time, and all come back in one response; one can fail while the others arrive, and you pay only for the images returned. X-TopxAI-Images-Failed counts the failed images. A stream stays one request and may return one image; interrupting it before it finishes can incur the full requested count."
      },
      "quality": {
       "type": "string",
@@ -2007,7 +2007,8 @@
         "description": "false: a tool_choice that forces a call is refused or ignored; send auto or none."
        },
        "web_search": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "true: a request that asks for a web search gets one, from a model of the entry that runs searches. false: the search is dropped and the response carries X-TopxAI-Web-Search: unavailable."
        },
        "mid_conversation_system": {
         "type": "boolean",
@@ -2112,7 +2113,7 @@
       "vision": true,
       "pdf_input": true,
       "forced_tool_choice": false,
-      "web_search": false,
+      "web_search": true,
       "mid_conversation_system": true,
       "prompt_cache": {
        "family": "anthropic",

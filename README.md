@@ -114,7 +114,7 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 - [Routes and the Auto route](docs/routes-and-the-auto-route.md) — One Auto-route key reaches every TopxAI model at one USD price per model. What happens when a line fails, and what earlier single-route keys can call.
 - [How requests are billed](docs/how-requests-are-billed.md) — Billing units of the TopxAI models, the TopxAI system prompt, one price at any length or hour, the charge rule, and the up-front reservation and settlement.
 - [Reading your usage log](docs/reading-your-usage-log.md) — What each row of the usage log shows for a TopxAI model request, how to filter it, and what is never recorded.
-- [Web search on TopxAI models: when a search runs and what it costs](docs/web-search.md) — No TopxAI model promises web search. topx-pip, topx-arc and topx-orb list a fee per search, charged only for a search that runs; the pages read bill as input.
+- [Web search on TopxAI models: when a search runs and what it costs](docs/web-search.md) — topx-pip, topx-arc and topx-orb search the web when asked, on a model of the entry that runs searches. Each search is charged; pages read bill as input.
 - [Prompt caching on TopxAI models, and how to turn the default off](docs/prompt-caching.md) — topx-pip, topx-arc and topx-orb take cache_control breakpoints and cache by default; Cyber and Preview cache automatically. Prices and the opt-out header.
 
 ### Models

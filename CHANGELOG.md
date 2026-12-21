@@ -12,6 +12,29 @@ Both TopxAI image models now try a new image model first. When it cannot make yo
 
 The new first model returns one image per request and ignores `quality`. Without `output_format` an image can come back as a JPEG or a PNG; name `output_format` (png, jpeg or webp) and you get that format, at the same price. `generate_image` takes `output_format` too. For several images, send several requests; the TopxAI MCP server's `generate_image` does this for you. Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
 
+## 2026-12-21 · Several images in one image request
+
+An image request to `topx-image` or `topx-image-fast` with `n` above 1 now returns that many images. TopxAI makes each image with its own request, up to four at a time, and returns them together in `data`. Before, the models behind both entries returned one image whatever `n` said.
+
+- `n` now accepts 1 to 10. A larger `n` is refused before anything is charged.
+- Each image falls back to another model and is charged on its own. If one fails, the others still arrive, you pay only for the images returned, and the `X-TopxAI-Images-Failed` header counts the failed ones.
+- `X-TopxAI-Request-Ids` lists each image's request ID as your usage log shows it.
+- An edit sends its input images with each image, so the input image charge applies to each one.
+- A `stream: true` request is still one request.
+
+Prices per image are unchanged. [Image generation](docs/image-generation.md) has the details.
+
+## 2026-12-21 · topx-pip, topx-arc and topx-orb search the web
+
+`topx-pip`, `topx-arc` and `topx-orb` now run the web search a request asks for. Such a request goes to the first model of the entry whose line runs searches, and if that model's lines fail it moves on only to another model that searches. Until now a search sent to `topx-pip` was answered without one, because the first model behind it does not search.
+
+- `capabilities.web_search` in the live list at `GET https://api.topxai.xyz/api/pricing` is `true` for the three models. The Cyber models and `topx-preview` still do not search and list no search fee.
+- On `topx-pip` a request with a search can be answered by a different model than a request without one. What you pay is still the entry's price.
+- Each search that runs costs the fee on the [price list](https://api.topxai.xyz/pricing), unchanged; a request without a search pays none.
+- If no model that searches has a line in service, the request is answered without a search, without the fee, and with the header `X-TopxAI-Web-Search: unavailable`.
+
+[Web search](docs/web-search.md) shows how to ask for a search on each endpoint.
+
 ## 2026-12-05 · TopxAI models: one set of topx- IDs
 
 Every TopxAI model now has an ID that starts with `topx-`, and each ID has one price, shown on the [price list](https://api.topxai.xyz/pricing).
