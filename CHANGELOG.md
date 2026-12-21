@@ -45,6 +45,16 @@ Prices per image are unchanged. [Image generation](docs/image-generation.md) has
 
 [Web search](docs/web-search.md) shows how to ask for a search on each endpoint.
 
+## 2026-12-21 · Web search on topx-pip, topx-arc and topx-orb: a clear signal when it fails, and at most 5 searches on Chat Completions and Responses
+
+Web search on `topx-pip`, `topx-arc` and `topx-orb` is easier to rely on in your own apps:
+
+- When a request asks for a search and none of the models that search can answer it, the error response now carries `X-TopxAI-Web-Search: failed`, so an app that can search on its own knows to send the turn again with its own search. An error caused by the request itself has no such header.
+- `capabilities.server_web_search` in `GET /api/pricing` says an entry runs the Messages search tool exactly as the format defines it, with its `server_tool_use` and `web_search_tool_result` blocks, citations and `pause_turn` continuation.
+- On `/v1/chat/completions` and `/v1/responses`, which have no field for a limit, a request searches at most 5 times, and pays for at most 5 searches. On `/v1/messages`, `max_uses` still sets the limit.
+
+[Web search](docs/web-search.md) has the details.
+
 ## 2026-12-05 · TopxAI models: one set of topx- IDs
 
 Every TopxAI model now has an ID that starts with `topx-`, and each ID has one price, shown on the [price list](https://api.topxai.xyz/pricing).

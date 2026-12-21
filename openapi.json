@@ -2008,7 +2008,11 @@
        },
        "web_search": {
         "type": "boolean",
-        "description": "true: a request that asks for a web search gets one, from a model of the entry that runs searches. false: the search is dropped and the response carries X-TopxAI-Web-Search: unavailable."
+        "description": "true: a request that asks for a web search gets one, from a model of the entry that runs searches; when none of them can answer, the request fails and the error carries X-TopxAI-Web-Search: failed. false: the search is dropped and the response carries X-TopxAI-Web-Search: unavailable."
+       },
+       "server_web_search": {
+        "type": "boolean",
+        "description": "true: on /v1/messages the web search tool (web_search_20250305) runs as the Messages format defines it: the answer carries server_tool_use and web_search_tool_result blocks and citations, and a turn paused between searches (stop_reason pause_turn) continues when the paused answer is sent back unchanged."
        },
        "mid_conversation_system": {
         "type": "boolean",
@@ -2114,6 +2118,7 @@
       "pdf_input": true,
       "forced_tool_choice": false,
       "web_search": true,
+      "server_web_search": true,
       "mid_conversation_system": true,
       "prompt_cache": {
        "family": "anthropic",
