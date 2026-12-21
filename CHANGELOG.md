@@ -2,6 +2,16 @@
 
 Every dated change to TopxAI; also at https://api.topxai.xyz/changelog with an RSS feed at https://api.topxai.xyz/changelog/feed.xml.
 
+## 2026-12-21 · TopxAI chat searches the web on topx-pip, topx-arc and topx-orb
+
+In TopxAI's chat on the web and in the app, `topx-pip`, `topx-arc` and `topx-orb` now search the web. There is nothing to turn on: the model decides whether a question needs a search, and a message answered without one pays no search fee.
+
+- The answer says how many searches ran and lists the pages it cites. Each search costs the fee on the [pricing page](https://api.topxai.xyz/pricing) and shows in your usage log.
+- On `topx-pip`, chat messages go to the model of the entry that searches, at `topx-pip`'s price.
+- If no model that searches can answer at that moment, another model of the entry answers without a search, so the message still gets a reply.
+
+[Web search](docs/web-search.md) has the details.
+
 ## 2026-12-21 · topx-image-fast: a new first model, and 1K at $0.04
 
 Both TopxAI image models now try a new image model first. When it cannot make your image, for example a transparent background, a GIF or an edit with more than 14 images including the mask, the request goes to the model used before. What you pay depends on the entry, not on the model that answers.

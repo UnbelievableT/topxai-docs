@@ -7,6 +7,7 @@ The full page is on the TopxAI site: https://api.topxai.xyz/docs/web-search (in 
 It covers:
 
 - How to ask for a search
+- In TopxAI's own chat
 - How searches are counted
 - Where you see the charge
 - Example
