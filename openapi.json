@@ -1542,7 +1542,7 @@
      },
      "output_format": {
       "type": "string",
-      "description": "Preferred image format, such as png, jpeg or webp. The result may use a different format."
+      "description": "Image format: png, jpeg or webp (gif with frame_count). A named format is always delivered; without one the result can be a JPEG or a PNG."
      }
     },
     "additionalProperties": true

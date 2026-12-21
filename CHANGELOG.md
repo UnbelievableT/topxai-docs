@@ -10,7 +10,7 @@ Both TopxAI image models now try a new image model first. When it cannot make yo
 - `topx-image`: unchanged at $0.03, $0.05 and $0.20.
 - Edit inputs keep their rate per million input image tokens.
 
-The new first model returns one image per request and ignores `quality` and `output_format`, so an image can come back as a JPEG or a PNG. For several images, send several requests; the TopxAI MCP server's `generate_image` does this for you. Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
+The new first model returns one image per request and ignores `quality`. Without `output_format` an image can come back as a JPEG or a PNG; name `output_format` (png, jpeg or webp) and you get that format, at the same price. `generate_image` takes `output_format` too. For several images, send several requests; the TopxAI MCP server's `generate_image` does this for you. Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
 
 ## 2026-12-05 · TopxAI models: one set of topx- IDs
 
