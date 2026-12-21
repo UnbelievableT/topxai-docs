@@ -45,6 +45,14 @@ Prices per image are unchanged. [Image generation](docs/image-generation.md) has
 
 [Web search](docs/web-search.md) shows how to ask for a search on each endpoint.
 
+## 2026-12-21 · Web search on Chat Completions and Responses: a paused answer now goes on by itself
+
+On a long search, `topx-pip`, `topx-arc` and `topx-orb` sometimes pause between searches. On `/v1/messages` you continue such an answer by sending it back. `/v1/chat/completions` and `/v1/responses` cannot carry what you would send back, so until now the answer stopped there, as if it had hit the output limit.
+
+Now TopxAI continues the answer itself, up to three times, and streams the rest into the same answer: one answer, one finish, with the sources of every part. Each part is billed for its own tokens and searches. Chats in the web edition and the mobile app get this without an update.
+
+[Web search](docs/web-search.md) has the details.
+
 ## 2026-12-21 · Web search on topx-pip, topx-arc and topx-orb: a clear signal when it fails, and at most 5 searches on Chat Completions and Responses
 
 Web search on `topx-pip`, `topx-arc` and `topx-orb` is easier to rely on in your own apps:
