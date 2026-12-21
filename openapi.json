@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "TopxAI API",
-  "version": "2026-12-03",
+  "version": "2026-12-20",
   "summary": "TopxAI models for text, images, video and decisions on OpenAI- and Anthropic-compatible endpoints.",
   "description": "TopxAI models for text, images, video and decisions, on OpenAI- and Anthropic-compatible endpoints, at fixed USD prices paid from prepaid credit. Model IDs start with topx-: text topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview; images topx-image-fast and topx-image; video topx-video; decisions topx-decision. GET /v1/models lists the IDs a key can call. Parameters not listed here pass through unchanged; a request in another format is converted for the model, and the answer comes back in the format of the endpoint called. Every text request made with a topx- ID starts with a short TopxAI system prompt, ahead of your own: about 315 tokens (about 500 on the Cyber models), billed as input tokens and normally read from the prompt cache on later turns. Image, video and decision requests get none. The Cyber models need Cyber access (an account with the cyber tag, or an active Max or Ultra plan period); other accounts get 403 with code and reason cyber_access_required. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Base URL for OpenAI-compatible SDKs: https://api.topxai.xyz/v1; for Anthropic-compatible SDKs: https://api.topxai.xyz. Prompts, completions and files are handled in memory and never stored. Prices: https://api.topxai.xyz/pricing, and as JSON at https://api.topxai.xyz/api/pricing.",
   "termsOfService": "https://api.topxai.xyz/user-agreement",
@@ -396,7 +396,7 @@
     ],
     "operationId": "createImage",
     "summary": "Image generation",
-    "description": "OpenAI Images for topx-image-fast (fast) and topx-image (detailed). Billed per image by the longest edge of the delivered image: the 1K tier (up to 1024), the 2K tier (up to 2048) or the 4K tier (above 2048), each at its own price in GET /api/pricing (price.sizes). n multiplies the fee and may be 1 to 128.",
+    "description": "Generate images with topx-image-fast or topx-image at 1K, 2K or 4K. You pay per image returned (price.sizes in GET /api/pricing). The reported size sets the price tier. If the response omits the size, the requested tier applies. A request for several images may return just one. The model may ignore quality and output_format.",
     "requestBody": {
      "required": true,
      "content": {
@@ -495,7 +495,7 @@
     ],
     "operationId": "editImage",
     "summary": "Image edit",
-    "description": "OpenAI image edits (multipart form) for topx-image-fast and topx-image: priced like generation by the size tier, plus the input image tokens per 1M (price.image_input in GET /api/pricing).",
+    "description": "Edit the first image with topx-image-fast or topx-image. Send up to 16 PNG, JPEG or WebP images and an optional PNG mask to guide the edit. The same size tiers, output preferences and image count rules apply as for generation. Edits add a charge for input image tokens at price.image_input per million tokens in GET /api/pricing.",
     "requestBody": {
      "required": true,
      "content": {
@@ -516,20 +516,61 @@
           ]
          },
          "image": {
-          "type": "string",
-          "format": "binary"
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "binary"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "description": "Send one file per image field. Repeated image[] fields also work."
          },
          "prompt": {
           "type": "string"
          },
          "size": {
-          "type": "string",
-          "example": "1024x1024"
+          "$ref": "#/components/schemas/ImageRequest/properties/size"
          },
          "n": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 128
+          "$ref": "#/components/schemas/ImageRequest/properties/n"
+         },
+         "mask": {
+          "type": "string",
+          "format": "binary",
+          "description": "Use a PNG with the same dimensions as the first image. Fully transparent pixels mark the area to edit."
+         },
+         "quality": {
+          "$ref": "#/components/schemas/ImageRequest/properties/quality"
+         },
+         "output_format": {
+          "$ref": "#/components/schemas/ImageRequest/properties/output_format"
+         }
+        }
+       }
+      },
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/ImageRequest"
+         }
+        ],
+        "type": "object",
+        "required": [
+         "images"
+        ],
+        "properties": {
+         "images": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+           "$ref": "#/components/schemas/ImageEditReference"
+          }
+         },
+         "mask": {
+          "$ref": "#/components/schemas/ImageEditReference",
+          "description": "Use a PNG with the same dimensions as the first image. Fully transparent pixels mark the area to edit."
          }
         }
        }
@@ -1482,21 +1523,26 @@
      },
      "size": {
       "type": "string",
-      "description": "WIDTHxHEIGHT with a plain x; omitted or auto is pinned to 1024x1024. The longest edge picks the 1K, 2K or 4K tier. The model can deliver another size; the delivered size is what is billed.",
+      "description": "Use WIDTHxHEIGHT with a plain x. The default and auto both mean 1024x1024. The longest edge determines the price tier. Up to 1024 pixels is 1K, 1025 to 2048 is 2K and larger sizes are 4K. The delivered size can differ from your request.",
       "example": "1024x1024"
      },
      "n": {
       "type": "integer",
       "minimum": 1,
       "maximum": 128,
-      "default": 1
+      "default": 1,
+      "description": "Requested image count. If you request several images and receive one, you pay for one. Interrupting a stream before it finishes can incur the full requested count."
      },
      "quality": {
       "type": "string",
-      "description": "Validated, does not change the fee."
+      "description": "Preferred image quality. The model may ignore it. It does not affect the price."
      },
      "stream": {
       "type": "boolean"
+     },
+     "output_format": {
+      "type": "string",
+      "description": "Preferred image format, such as png, jpeg or webp. The result may use a different format."
      }
     },
     "additionalProperties": true
@@ -2094,6 +2140,18 @@
       "web_search": 0.01
      },
      "failover": true
+    }
+   },
+   "ImageEditReference": {
+    "type": "object",
+    "required": [
+     "image_url"
+    ],
+    "properties": {
+     "image_url": {
+      "type": "string",
+      "description": "An HTTPS link or a base64 data URL."
+     }
     }
    }
   }

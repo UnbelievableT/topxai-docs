@@ -60,7 +60,7 @@ The [API reference](docs/api-reference.md) lists what each endpoint takes and ho
 
 ## Models
 
-As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-10: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
+As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-21: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
 
 | Model | Name | What it is | Endpoint types |
 | --- | --- | --- | --- |
