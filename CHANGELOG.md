@@ -2,6 +2,14 @@
 
 Every dated change to TopxAI; also at https://api.topxai.xyz/changelog with an RSS feed at https://api.topxai.xyz/changelog/feed.xml.
 
+## 2026-12-21 · Fewer refused requests: inline images and tool conversations
+
+Three fixes for the API. Prices and charges do not change.
+
+- **Inline images and files.** On `/v1/chat/completions` and `/v1/responses`, base64 data without its closing `=`, or with line breaks or spaces around it, is now read like any other. `topx-arc` and `topx-orb` also read the URL-safe alphabet; `topx-pip` and `topx-preview` still refuse it with a 400. Before, some of these failed with a 500 error. Data that is really broken gets a 400, and TopxAI does not retry it.
+- **Tool conversations on `topx-pip` and `topx-preview`.** A conversation whose earlier tool calls carry no reasoning, because it began on another model or the client left the reasoning out, used to fail with a 400. It now goes through on all three endpoints.
+- **Thinking tokens.** Some models reported 0 `reasoning_tokens` on Chat Completions and Responses even when they had thought first. The usage now shows the real number. These tokens were already part of the output count, so you pay the same.
+
 ## 2026-12-21 · TopxAI chat searches the web on topx-pip, topx-arc and topx-orb
 
 In TopxAI's chat on the web and in the app, `topx-pip`, `topx-arc` and `topx-orb` now search the web. There is nothing to turn on: the model decides whether a question needs a search, and a message answered without one pays no search fee.
@@ -20,17 +28,17 @@ Both TopxAI image models now try a new image model first. When it cannot make yo
 - `topx-image`: unchanged at $0.03, $0.05 and $0.20.
 - Edit inputs keep their rate per million input image tokens.
 
-The new first model returns one image per request and ignores `quality`. Without `output_format` an image can come back as a JPEG or a PNG; name `output_format` (png, jpeg or webp) and you get that format, at the same price. `generate_image` takes `output_format` too. For several images, send several requests; the TopxAI MCP server's `generate_image` does this for you. Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
+The new first model ignores `quality`. Without `output_format` an image can come back as a JPEG or a PNG; name `output_format` (png, jpeg or webp) and you get that format, at the same price. `generate_image` takes `output_format` too. For several images, set [`n`](https://api.topxai.xyz/changelog#topx-image-several). Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
 
 ## 2026-12-21 · Several images in one image request
 
-An image request to `topx-image` or `topx-image-fast` with `n` above 1 now returns that many images. TopxAI makes each image with its own request, up to four at a time, and returns them together in `data`. Before, the models behind both entries returned one image whatever `n` said.
+An image request to `topx-image` or `topx-image-fast` with `n` above 1 now returns that many images. TopxAI makes each image with its own request, up to four at a time, and sends each one as soon as it is finished. Before, the models behind both entries returned one image whatever `n` said.
 
 - `n` now accepts 1 to 10. A larger `n` is refused before anything is charged.
-- Each image falls back to another model and is charged on its own. If one fails, the others still arrive, you pay only for the images returned, and the `X-TopxAI-Images-Failed` header counts the failed ones.
-- `X-TopxAI-Request-Ids` lists each image's request ID as your usage log shows it.
+- Each image falls back to another model and is charged on its own. If one fails, the others still arrive, and you pay only for the images returned.
+- The answer ends with `images_failed`, the number of failed images, and `request_ids`, each image's request ID as your usage log shows it. The first version of this feature sent them in the `X-TopxAI-Images-Failed` and `X-TopxAI-Request-Ids` headers, which are gone.
 - An edit sends its input images with each image, so the input image charge applies to each one.
-- A `stream: true` request is still one request.
+- `stream: true` works too: the events of each image arrive as they are made, and an `images.summary` event with the same two fields comes before `data: [DONE]`.
 
 Prices per image are unchanged. [Image generation](docs/image-generation.md) has the details.
 

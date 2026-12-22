@@ -60,7 +60,7 @@ The [API reference](docs/api-reference.md) lists what each endpoint takes and ho
 
 ## Models
 
-As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-21: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
+As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-22: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
 
 | Model | Name | What it is | Endpoint types |
 | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 - [TopxAI models](docs/topxai-models.md) — Every TopxAI model: what it is for, its endpoints, limits and price, and how to read the live list from /api/pricing and /v1/models.
 - [Cyber models: topx-pip-cyber, topx-arc-cyber and topx-orb-cyber](docs/cyber-models.md) — Three security-research text models with the refusal alignment removed, privately deployed by TopxAI on its own compute cluster: access, limits, prices.
 - [TopxAI Decision (topx-decision)](docs/decision-model.md) — Typed judgments with probabilities through POST /v1/systemone: question types, request and response, images, limits, errors and the price.
-- [Image generation](docs/image-generation.md) — topx-image-fast and topx-image: the two endpoints, per-image prices by size class, edits with reference images, n, and where the image link comes from.
+- [Image generation](docs/image-generation.md) — topx-image-fast and topx-image: the two endpoints, prices by size class, several images in one request, edits with reference images, and image links.
 - [Video generation](docs/video-generation.md) — topx-video: video from text, a first frame, last frame, keyframes, reference images or preset voices; what each allows, polling, per-second prices and refunds.
 
 ### Payments and credit

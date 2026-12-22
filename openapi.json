@@ -396,7 +396,7 @@
     ],
     "operationId": "createImage",
     "summary": "Image generation",
-    "description": "Generate images with topx-image-fast or topx-image at 1K, 2K or 4K. You pay per image returned (price.sizes in GET /api/pricing). The reported size sets the price tier. If the response omits the size, the requested tier applies. A request for several images may return just one. The model may ignore quality and output_format.",
+    "description": "Generate images with topx-image-fast or topx-image at 1K, 2K or 4K. You pay per image returned (price.sizes in GET /api/pricing). The reported size sets the price tier. If the response omits the size, the requested tier applies. With n from 2 to 10 the images arrive one by one. A named output_format is always delivered; the model may ignore quality.",
     "requestBody": {
      "required": true,
      "content": {
@@ -415,7 +415,7 @@
     },
     "responses": {
      "200": {
-      "description": "The image response: data[] with url or b64_json.",
+      "description": "The image response: data[] with url or b64_json. With n from 2 to 10, images_failed, request_ids and usage follow data.",
       "content": {
        "application/json": {
         "schema": {
@@ -579,7 +579,7 @@
     },
     "responses": {
      "200": {
-      "description": "The image response: data[] with url or b64_json.",
+      "description": "The image response: data[] with url or b64_json. With n from 2 to 10, images_failed, request_ids and usage follow data.",
       "content": {
        "application/json": {
         "schema": {
@@ -1201,7 +1201,7 @@
        },
        "reason": {
         "type": "string",
-        "description": "On some 403s: model_not_offered, model_upgrade_required or cyber_access_required."
+        "description": "On some 403s: model_not_offered, model_upgrade_required or cyber_access_required. On any status: web_search_failed when the request asked for a web search and no model that searches could answer it; not set once part of an answer was sent."
        }
       }
      }
@@ -1531,7 +1531,7 @@
       "minimum": 1,
       "maximum": 10,
       "default": 1,
-      "description": "Requested image count. Each image is made by its own request, up to four at a time, and all come back in one response; one can fail while the others arrive, and you pay only for the images returned. X-TopxAI-Images-Failed counts the failed images. A stream stays one request and may return one image; interrupting it before it finishes can incur the full requested count."
+      "description": "Requested image count. Each image is made and charged by its own request, up to four at a time, and sent as soon as it is finished, in the order they finish; one can fail while the others arrive, and you pay only for the images returned. The JSON answer ends with images_failed (how many failed), request_ids (each image's request ID) and usage (their sum). With stream: true each image's events arrive as they are made, and one images.summary event with images, images_failed and request_ids comes before [DONE]."
      },
      "quality": {
       "type": "string",
@@ -2008,7 +2008,7 @@
        },
        "web_search": {
         "type": "boolean",
-        "description": "true: a request that asks for a web search gets one, from a model of the entry that runs searches; when none of them can answer, the request fails and the error carries X-TopxAI-Web-Search: failed. false: the search is dropped and the response carries X-TopxAI-Web-Search: unavailable."
+        "description": "true: a request that asks for a web search gets one, from a model of the entry that runs searches; when none of them can answer, the request fails and the error carries X-TopxAI-Web-Search: failed and the reason web_search_failed. false: the search is dropped and the response carries X-TopxAI-Web-Search: unavailable."
        },
        "server_web_search": {
         "type": "boolean",
