@@ -60,15 +60,16 @@ The [API reference](docs/api-reference.md) lists what each endpoint takes and ho
 
 ## Models
 
-As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-22: 11 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
+As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-23: 12 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
 
 | Model | Name | What it is | Endpoint types |
 | --- | --- | --- | --- |
 | `topx-pip` | TopxAI Pip | Short, simple tasks: data extraction from documents, short summaries, labels and tags, typo and grammar fixes, training and learning materials, and chat. | `openai`, `openai-response`, `anthropic` |
-| `topx-arc` | TopxAI Arc | Everyday writing and documents: drafting, mark-up and contract work, finance and accounting, math and statistics, actions in work tools, and web look-up and tool help. | `anthropic`, `openai`, `openai-response` |
+| `topx-arc` | TopxAI Arc | Everyday writing and documents: drafting, mark-up and contract work, finance and accounting, math and statistics, actions in work tools, and web look-up and tool help. | `openai`, `openai-response`, `anthropic` |
 | `topx-orb` | TopxAI Orb | Multi-step or high-stakes work: visual design and slides, coding, and data analysis. | `anthropic`, `openai`, `openai-response` |
+| `topx-cub` | TopxAI Cub | The hardest work: long agent runs, large codebases, deep research and problems that need the most careful reasoning. | `anthropic`, `openai`, `openai-response` |
 | `topx-pip-cyber` | TopxAI Pip Cyber | Fast text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `openai-response`, `anthropic` |
-| `topx-arc-cyber` | TopxAI Arc Cyber | Text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `anthropic` |
+| `topx-arc-cyber` | TopxAI Arc Cyber | Text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `openai-response`, `anthropic` |
 | `topx-orb-cyber` | TopxAI Orb Cyber | Most capable text model with the refusal alignment removed, privately deployed by TopxAI on TopxAI's own compute cluster. | `openai`, `openai-response`, `anthropic` |
 | `topx-image-fast` | TopxAI Image Fast | Fast image generation and editing, billed per image. | `image-generation`, `image-edit` |
 | `topx-image` | TopxAI Image | Detailed image generation and editing, billed per image. | `image-generation`, `image-edit` |
@@ -89,8 +90,8 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 
 ### Integrations
 
-- [Claude Code with TopxAI: ANTHROPIC_BASE_URL and the key](docs/use-topxai-with-claude-code.md) — Point Claude Code at https://api.topxai.xyz with two environment variables and pick topx-arc, topx-orb or topx-pip as its model.
-- [Codex CLI custom model provider: model_providers in config.toml for TopxAI](docs/use-topxai-with-codex-cli.md) — Configure Codex CLI for TopxAI with an API key and a model such as topx-arc, topx-orb or topx-pip. Includes the installer and manual setup.
+- [Claude Code with TopxAI: ANTHROPIC_BASE_URL and the key](docs/use-topxai-with-claude-code.md) — Point Claude Code at https://api.topxai.xyz with two environment variables and pick topx-arc, topx-orb, topx-cub or topx-pip as its model.
+- [Codex CLI custom model provider: model_providers in config.toml for TopxAI](docs/use-topxai-with-codex-cli.md) — Configure Codex CLI for TopxAI with an API key and a model such as topx-arc, topx-orb, topx-cub or topx-pip. Includes the installer and manual setup.
 - [Cursor with TopxAI: override the OpenAI base URL](docs/use-topxai-with-cursor.md) — In Cursor, paste a TopxAI key as the OpenAI key, turn on the base URL override with https://api.topxai.xyz/v1 and add the model ids you want to chat with.
 - [Cline and Roo Code with TopxAI: the OpenAI-compatible provider](docs/use-topxai-with-cline-and-roo-code.md) — Use OpenAI Compatible with base URL https://api.topxai.xyz/v1, a TopxAI key and a model id; in Roo Code also Anthropic with a custom base URL.
 - [Continue with TopxAI: models in config.yaml](docs/use-topxai-with-continue.md) — Add TopxAI models to ~/.continue/config.yaml with provider openai or anthropic and apiBase, then use them for chat, edit and agent mode in VS Code or JetBrains.
@@ -107,15 +108,15 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 - [Dify with TopxAI: the OpenAI-API-compatible provider](docs/use-topxai-with-dify.md) — Add each TopxAI model to Dify through the OpenAI-API-compatible provider with endpoint https://api.topxai.xyz/v1, your key and the model id.
 - [n8n with TopxAI: an OpenAI credential with a base URL](docs/use-topxai-with-n8n.md) — Create an OpenAI credential in n8n with base URL https://api.topxai.xyz/v1 and a TopxAI key, then use TopxAI text models in the Chat Model and AI Agent nodes.
 - [llm CLI with TopxAI: extra-openai-models.yaml](docs/use-topxai-with-llm-cli.md) — Register TopxAI models in llm’s extra-openai-models.yaml with api_base https://api.topxai.xyz/v1, store the key with llm keys set, and prompt from the shell.
-- [Hosted MCP servers: models, images and video in any MCP client](docs/mcp-servers.md) — Three MCP servers put the TopxAI models in Claude Code, Cursor, VS Code and other MCP clients with your API key. Setup, tools and what a call costs.
+- [Hosted MCP servers: images and video in any MCP client](docs/mcp-servers.md) — Two MCP servers put TopxAI image and video generation in Claude Code, Cursor, VS Code and other MCP clients with your API key. Setup, tools and costs.
 
 ### Routes and pricing
 
 - [Routes and the Auto route](docs/routes-and-the-auto-route.md) — One Auto-route key reaches every TopxAI model at one USD price per model. What happens when a line fails, and what earlier single-route keys can call.
 - [How requests are billed](docs/how-requests-are-billed.md) — Billing units of the TopxAI models, the TopxAI system prompt, one price at any length or hour, the charge rule, and the up-front reservation and settlement.
 - [Reading your usage log](docs/reading-your-usage-log.md) — What each row of the usage log shows for a TopxAI model request, how to filter it, and what is never recorded.
-- [Web search on TopxAI models: when a search runs and what it costs](docs/web-search.md) — topx-pip, topx-arc and topx-orb search the web when asked, on a model of the entry that runs searches. Each search is charged; pages read bill as input.
-- [Prompt caching on TopxAI models, and how to turn the default off](docs/prompt-caching.md) — topx-pip, topx-arc and topx-orb take cache_control breakpoints and cache by default; Cyber and Preview cache automatically. Prices and the opt-out header.
+- [Web search on TopxAI models: when a search runs and what it costs](docs/web-search.md) — topx-pip, topx-arc, topx-orb and topx-cub search the web when asked, on a model that runs searches. Each search is charged; pages read bill as input.
+- [Prompt caching on TopxAI models, and how to turn the default off](docs/prompt-caching.md) — topx-orb and topx-cub take cache_control breakpoints and cache by default; every other text model caches automatically. Prices and how to opt out.
 
 ### Models
 

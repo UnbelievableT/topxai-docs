@@ -2,6 +2,54 @@
 
 Every dated change to TopxAI; also at https://api.topxai.xyz/changelog with an RSS feed at https://api.topxai.xyz/changelog/feed.xml.
 
+## 2026-12-23 · topx-cub, and new models behind six TopxAI IDs
+
+**topx-cub is new.** It is the TopxAI model for the hardest work: long agent runs, large codebases, deep research and problems that need the most careful reasoning. It takes text, images and PDF documents, has a 1M-token context and up to 128K tokens of output, and works on `/v1/messages`, `/v1/chat/completions` and `/v1/responses`. A key on the Auto route reaches it already.
+
+**New models, more standbys.** `topx-pip`, `topx-arc`, `topx-orb`, `topx-orb-cyber` and `topx-preview` now run on new sets of models, with more standbys when the first one cannot answer. The model IDs stay the same. A conversation with a picture stays on models that read pictures, and on `topx-arc`, `topx-orb` and `topx-cub` one with a PDF document stays on models that read PDF.
+
+**Prices changed.** Input and output on `topx-arc` and `topx-orb`, output on `topx-pip`, the Cyber models, `topx-decision` and 4K images now cost less. Cached input on `topx-arc` and `topx-orb`, input on `topx-pip`, `topx-preview`, `topx-video` and 1K images cost more. The [price list](https://api.topxai.xyz/pricing) has every amount.
+
+**Video.** `topx-video` works again after an outage of its line, on a new line with a second model behind it. These details changed:
+
+- The `5:2` shape is gone; eight shapes are left.
+- A silent clip (`"generate_audio": false`) is at least 2 seconds long and cannot be combined with keyframes, voices, the `3:2` and `2:3` shapes, or a first or last frame beside reference images. `21:9` needs 2 seconds or more and takes no keyframes or voices.
+- A field the endpoint does not know now answers 400 instead of being passed on.
+
+The [video guide](docs/video-generation.md) lists every rule. A request that breaks one is refused before anything is charged.
+
+**Cyber models.** `topx-pip-cyber`, `topx-arc-cyber` and `topx-orb-cyber` all read images now, as base64 data or as http(s) links, and all three take `/v1/responses`. On `topx-arc-cyber` a forced `tool_choice` is no longer honoured; send `auto`. Details are on [Cyber models](docs/cyber-models.md).
+
+**Later the same day.** `topx-pip` and `topx-arc` each got a more capable model in first place; their prices did not change. Both now cache prompts by themselves, so a request needs no `cache_control` breakpoints, and a one-hour cache is no longer promised on them ([prompt caching](docs/prompt-caching.md)). `topx-pip` reads PDF documents now. `topx-arc-cyber` moved to a more capable model, with a second one behind it. Its price went up with it, above the one shown earlier in the day. `topx-image-fast` got one more standby, so a 4K image and the input images of an edit cost more than earlier in the day; its 1K and 2K prices did not change. The amounts are on the [price list](https://api.topxai.xyz/pricing).
+
+## 2026-12-23 · Web search on Chat Completions and Responses: up to 20 searches per request
+
+On `/v1/chat/completions` and `/v1/responses`, a request to `topx-pip`, `topx-arc` or `topx-orb` may now run up to 20 web searches. The limit was 5, which could end the research for a harder question too early.
+
+The model still decides how many searches a question needs, and most need one or two. The fee per search is the same, and you pay only for the searches that ran, so a request pays for at most 20. To use fewer, say so in the prompt. On `/v1/messages`, `max_uses` still sets the limit.
+
+[Web search](docs/web-search.md) has the details.
+
+## 2026-12-22 · The TopxAI Models MCP server is retired
+
+The TopxAI Models MCP server at `https://api.topxai.xyz/mcp/models` is retired, together with its `list_models`, `ask_model` and `judge` tools. Every request to that address now answers `410 Gone`, with or without a key, and nothing is charged. A client that still has it configured shows the server as failed; remove the `topxai-models` entry from its MCP settings.
+
+The text models have not changed: call them through the [API](docs/api-reference.md) with the same key and the same prices, or use them in the [TopxAI desktop app](https://api.topxai.xyz/downloads). `topx-decision` keeps its HTTP endpoint; see [the decision model](docs/decision-model.md).
+
+The Fast decisions skill worked through the `judge` tool, so it leaves the skill library too: it is no longer listed in the store, and TopxAI Desktop stops installing it from 1.68.6.
+
+The image and video servers (`/mcp/images` and `/mcp/videos`) work as before. [Hosted MCP servers](docs/mcp-servers.md) shows how to set them up.
+
+## 2026-12-22 · topx-arc and topx-orb run newer models at the same prices
+
+`topx-arc` and `topx-orb` now answer from newer models. The model IDs, the prices, the 1M-token context and the 128K output limit are unchanged, so nothing needs to change in most apps.
+
+Three details to know:
+
+- **Default effort.** A `topx-arc` request that names no reasoning effort now runs at `medium`; it ran at `high` before. Send `high` to keep the old depth. `topx-orb` already ran at `medium`.
+- **Reasoning stays on.** On `topx-arc`, `thinking: {"type": "disabled"}` or `reasoning_effort: "none"` now means the least reasoning (`low`), as it already did on `topx-orb`. The few tokens it reasons with are billed as output.
+- **JSON schemas.** An answer that never matches your JSON schema can now end early, cut or empty: `stop_reason` is `schema_enforcement_failed` on `/v1/messages`, `finish_reason` is `length` on `/v1/chat/completions`, and `status` is `incomplete` on `/v1/responses`. Check it before you parse the JSON. On `/v1/messages`, a schema with keywords outside JSON Schema, such as `nullable`, is refused with a 400; write `"type": ["string", "null"]` instead. On the other two endpoints TopxAI converts them for you.
+
 ## 2026-12-21 · Fewer refused requests: inline images and tool conversations
 
 Three fixes for the API. Prices and charges do not change.

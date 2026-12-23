@@ -1,6 +1,6 @@
 # Web search on TopxAI models: when a search runs and what it costs
 
-> topx-pip, topx-arc and topx-orb search the web when asked, on a model of the entry that runs searches. Each search is charged; pages read bill as input.
+> topx-pip, topx-arc, topx-orb and topx-cub search the web when asked, on a model that runs searches. Each search is charged; pages read bill as input.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/web-search (in Chinese: https://api.topxai.xyz/docs/web-search?lang=zh).
 

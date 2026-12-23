@@ -4,7 +4,7 @@
   "title": "TopxAI API",
   "version": "2026-12-20",
   "summary": "TopxAI models for text, images, video and decisions on OpenAI- and Anthropic-compatible endpoints.",
-  "description": "TopxAI models for text, images, video and decisions, on OpenAI- and Anthropic-compatible endpoints, at fixed USD prices paid from prepaid credit. Model IDs start with topx-: text topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview; images topx-image-fast and topx-image; video topx-video; decisions topx-decision. GET /v1/models lists the IDs a key can call. Parameters not listed here pass through unchanged; a request in another format is converted for the model, and the answer comes back in the format of the endpoint called. Every text request made with a topx- ID starts with a short TopxAI system prompt, ahead of your own: about 315 tokens (about 500 on the Cyber models), billed as input tokens and normally read from the prompt cache on later turns. Image, video and decision requests get none. The Cyber models need Cyber access (an account with the cyber tag, or an active Max or Ultra plan period); other accounts get 403 with code and reason cyber_access_required. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Base URL for OpenAI-compatible SDKs: https://api.topxai.xyz/v1; for Anthropic-compatible SDKs: https://api.topxai.xyz. Prompts, completions and files are handled in memory and never stored. Prices: https://api.topxai.xyz/pricing, and as JSON at https://api.topxai.xyz/api/pricing.",
+  "description": "TopxAI models for text, images, video and decisions, on OpenAI- and Anthropic-compatible endpoints, at fixed USD prices paid from prepaid credit. Model IDs start with topx-: text topx-pip, topx-arc, topx-orb, topx-cub, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview; images topx-image-fast and topx-image; video topx-video; decisions topx-decision. GET /v1/models lists the IDs a key can call. Parameters not listed here pass through unchanged; a request in another format is converted for the model, and the answer comes back in the format of the endpoint called. Every text request made with a topx- ID starts with a short TopxAI system prompt, ahead of your own: about 315 tokens (about 500 on the Cyber models), billed as input tokens and normally read from the prompt cache on later turns. Image, video and decision requests get none. The Cyber models need Cyber access (an account with the cyber tag, or an active Max or Ultra plan period); other accounts get 403 with code and reason cyber_access_required. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Base URL for OpenAI-compatible SDKs: https://api.topxai.xyz/v1; for Anthropic-compatible SDKs: https://api.topxai.xyz. Prompts, completions and files are handled in memory and never stored. Prices: https://api.topxai.xyz/pricing, and as JSON at https://api.topxai.xyz/api/pricing.",
   "termsOfService": "https://api.topxai.xyz/user-agreement",
   "contact": {
    "name": "TopxAI support",
@@ -60,7 +60,7 @@
     ],
     "operationId": "createChatCompletion",
     "summary": "Chat Completions",
-    "description": "OpenAI Chat Completions for every text model: topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview. Streaming with stream: true returns server-sent events. The Cyber models and topx-preview prefer this format; topx-pip, topx-arc and topx-orb prefer /v1/messages (preferred_endpoint_type in /api/pricing).",
+    "description": "OpenAI Chat Completions for every text model: topx-pip, topx-arc, topx-orb, topx-cub, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview. Streaming with stream: true returns server-sent events. The Cyber models and topx-preview prefer this format; topx-pip, topx-arc, topx-orb and topx-cub prefer /v1/messages (preferred_endpoint_type in /api/pricing).",
     "requestBody": {
      "required": true,
      "content": {
@@ -166,7 +166,7 @@
     ],
     "operationId": "createResponse",
     "summary": "Responses",
-    "description": "OpenAI Responses for topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-orb-cyber and topx-preview. Codex CLI speaks the Responses format; use topx-arc (default), topx-orb or topx-pip. Requests are stateless: send the whole conversation in input; stored responses (previous_response_id) are not promised.",
+    "description": "OpenAI Responses for topx-pip, topx-arc, topx-orb, topx-cub, topx-pip-cyber, topx-orb-cyber and topx-preview. Codex CLI speaks the Responses format; use topx-arc (default), topx-orb, topx-cub or topx-pip. Requests are stateless: send the whole conversation in input; stored responses (previous_response_id) are not promised.",
     "requestBody": {
      "required": true,
      "content": {
@@ -268,7 +268,7 @@
     ],
     "operationId": "createMessage",
     "summary": "Messages",
-    "description": "Anthropic Messages for every text model: topx-pip, topx-arc, topx-orb, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview. Send the key as x-api-key or as a Bearer token. topx-pip, topx-arc and topx-orb prefer this format: they take cache_control breakpoints, the 1-hour write included, and bill cache reads and writes at their listed prices. The Cyber models and topx-preview cache by prefix on their own, without markers or a cache-write charge (prompt_cache in /api/pricing). When a request is converted for the model, redacted_thinking blocks, and on some models earlier thinking blocks, are dropped from the history; on the Cyber models and topx-preview a tool_result's images move to the following user message and a tool_result holding a document is refused with 400. service_tier, inference_geo and speed are ignored.",
+    "description": "Anthropic Messages for every text model: topx-pip, topx-arc, topx-orb, topx-cub, topx-pip-cyber, topx-arc-cyber, topx-orb-cyber and topx-preview. Send the key as x-api-key or as a Bearer token. topx-pip, topx-arc, topx-orb and topx-cub prefer this format: they take cache_control breakpoints, the 1-hour write included, and bill cache reads and writes at their listed prices. The Cyber models and topx-preview cache by prefix on their own, without markers or a cache-write charge (prompt_cache in /api/pricing). When a request is converted for the model, redacted_thinking blocks, and on some models earlier thinking blocks, are dropped from the history; on the Cyber models and topx-preview a tool_result's images move to the following user message and a tool_result holding a document is refused with 400. service_tier, inference_geo and speed are ignored.",
     "security": [
      {
       "anthropicKey": []
@@ -678,7 +678,7 @@
     },
     "responses": {
      "200": {
-      "description": "The accepted job: request_id and model (topx-video).",
+      "description": "The accepted job: request_id, status and model (topx-video).",
       "content": {
        "application/json": {
         "schema": {
@@ -1209,11 +1209,12 @@
    },
    "TextModel": {
     "type": "string",
-    "description": "A TopxAI text model. topx-pip, topx-arc and topx-orb: fast, balanced and most capable. topx-pip-cyber, topx-arc-cyber and topx-orb-cyber are privately deployed by TopxAI on TopxAI's own compute cluster, for security research, and need Cyber access (otherwise 403 with code and reason cyber_access_required); topx-arc-cyber takes text only, and an attachment reaches it as a short text note. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Limits and capabilities per model: /api/pricing.",
+    "description": "A TopxAI text model. topx-pip, topx-arc, topx-orb and topx-cub: fast, balanced, for difficult multi-step work and for the hardest work. topx-pip-cyber, topx-arc-cyber and topx-orb-cyber are privately deployed by TopxAI on TopxAI's own compute cluster, for security research, and need Cyber access (otherwise 403 with code and reason cyber_access_required); topx-arc-cyber takes text only, and an attachment reaches it as a short text note. topx-preview is for trying a new model early and carries no stability or cache-hit guarantee. Limits and capabilities per model: /api/pricing.",
     "enum": [
      "topx-pip",
      "topx-arc",
      "topx-orb",
+     "topx-cub",
      "topx-pip-cyber",
      "topx-arc-cyber",
      "topx-orb-cyber",
@@ -1391,6 +1392,7 @@
        "topx-pip",
        "topx-arc",
        "topx-orb",
+       "topx-cub",
        "topx-pip-cyber",
        "topx-orb-cyber",
        "topx-preview"
@@ -1549,9 +1551,9 @@
    },
    "VideoRequest": {
     "type": "object",
+    "description": "A field that is not listed answers 400.",
     "required": [
-     "model",
-     "prompt"
+     "model"
     ],
     "properties": {
      "model": {
@@ -1559,7 +1561,8 @@
       "const": "topx-video"
      },
      "prompt": {
-      "type": "string"
+      "type": "string",
+      "description": "What happens in the clip. Required unless image or last_frame is given."
      },
      "duration": {
       "type": "integer",
@@ -1588,15 +1591,18 @@
        "3:4",
        "3:2",
        "2:3",
-       "21:9",
-       "5:2"
+       "21:9"
       ],
       "default": "16:9",
-      "description": "Frame shape of a clip made without a first frame; with image the clip keeps the image's shape."
+      "description": "Frame shape of a clip made without a first frame; with image the clip keeps the image's shape. 21:9 takes a duration of 2 seconds or more and no keyframes or reference_audios."
      },
      "image": {
       "$ref": "#/components/schemas/VideoImage",
-      "description": "First frame: the clip opens on this picture (image-to-video). image_url, written as a plain string link or data URL, also works. Cannot be combined with reference_audios."
+      "description": "First frame: the clip opens on this picture (image-to-video). Cannot be combined with reference_audios."
+     },
+     "image_url": {
+      "type": "string",
+      "description": "The first frame as a plain string (a link or a data URL), in place of image."
      },
      "last_frame": {
       "$ref": "#/components/schemas/VideoImage",
@@ -1677,10 +1683,10 @@
      "generate_audio": {
       "type": "boolean",
       "default": true,
-      "description": "Clips have sound by default, with speech written in the prompt spoken in lip sync; false makes a silent clip with no audio track."
+      "description": "Clips have sound by default, with speech written in the prompt spoken in lip sync; false makes a silent clip with no audio track. A silent clip is at least 2 seconds long and takes no keyframes, no reference_audios, no 3:2 or 2:3 shape, and no first or last frame beside reference_images (400)."
      }
     },
-    "additionalProperties": true
+    "additionalProperties": false
    },
    "VideoImage": {
     "type": "object",
