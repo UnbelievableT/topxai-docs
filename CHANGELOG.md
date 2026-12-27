@@ -30,15 +30,15 @@ You pay for the size class of the image you get. If a smaller picture is enough,
 
 The change follows the [new model prices](https://api.topxai.xyz/changelog#topx-cub-and-new-models) of the same day. The plans are on [topxai.xyz](https://topxai.xyz/pricing), and [Monthly plans](docs/monthly-plans.md) explains how the credit works.
 
-## 2026-12-23 · topx-cub, and new models behind six TopxAI IDs
+## 2026-12-23 · topx-cub, and updates to six TopxAI models
 
 **topx-cub is new.** It is the TopxAI model for the hardest work: long agent runs, large codebases, deep research and problems that need the most careful reasoning. It takes text, images and PDF documents, has a 1M-token context and up to 128K tokens of output, and works on `/v1/messages`, `/v1/chat/completions` and `/v1/responses`. A key on the Auto route reaches it already.
 
-**New models, more standbys.** `topx-pip`, `topx-arc`, `topx-orb`, `topx-orb-cyber` and `topx-preview` now run on new sets of models, with more standbys when the first one cannot answer. The model IDs stay the same. A conversation with a picture stays on models that read pictures, and on `topx-arc`, `topx-orb` and `topx-cub` one with a PDF document stays on models that read PDF.
+**Updated models, more standbys.** `topx-pip`, `topx-arc`, `topx-orb`, `topx-orb-cyber` and `topx-preview` are updated, with more standby lines for when one cannot answer. The model IDs stay the same. A conversation with a picture stays on lines that read pictures, and on `topx-arc`, `topx-orb` and `topx-cub` one with a PDF document stays on lines that read PDF.
 
 **Prices changed.** Input and output on `topx-arc` and `topx-orb`, output on `topx-pip`, the Cyber models, `topx-decision` and 4K images now cost less. Cached input on `topx-arc` and `topx-orb`, input on `topx-pip`, `topx-preview`, `topx-video` and 1K images cost more. The [price list](https://api.topxai.xyz/pricing) has every amount.
 
-**Video.** `topx-video` works again after an outage of its line, on a new line with a second model behind it. These details changed:
+**Video.** `topx-video` works again after an outage of its line, on a new line, with a standby. These details changed:
 
 - The `5:2` shape is gone; eight shapes are left.
 - A silent clip (`"generate_audio": false`) is at least 2 seconds long and cannot be combined with keyframes, voices, the `3:2` and `2:3` shapes, or a first or last frame beside reference images. `21:9` needs 2 seconds or more and takes no keyframes or voices.
@@ -48,7 +48,7 @@ The [video guide](docs/video-generation.md) lists every rule. A request that bre
 
 **Cyber models.** `topx-pip-cyber`, `topx-arc-cyber` and `topx-orb-cyber` all read images now, as base64 data or as http(s) links, and all three take `/v1/responses`. On `topx-arc-cyber` a forced `tool_choice` is no longer honoured; send `auto`. Details are on [Cyber models](docs/cyber-models.md).
 
-**Later the same day.** `topx-pip` and `topx-arc` each got a more capable model in first place; their prices did not change. Both now cache prompts by themselves, so a request needs no `cache_control` breakpoints, and a one-hour cache is no longer promised on them ([prompt caching](docs/prompt-caching.md)). `topx-pip` reads PDF documents now. `topx-arc-cyber` moved to a more capable model, with a second one behind it. Its price went up with it, above the one shown earlier in the day. `topx-image-fast` got one more standby, so a 4K image and the input images of an edit cost more than earlier in the day; its 1K and 2K prices did not change. The amounts are on the [price list](https://api.topxai.xyz/pricing).
+**Later the same day.** `topx-pip` and `topx-arc` became more capable; their prices did not change. Both now cache prompts by themselves, so a request needs no `cache_control` breakpoints, and a one-hour cache is no longer promised on them ([prompt caching](docs/prompt-caching.md)). `topx-pip` reads PDF documents now. `topx-arc-cyber` became more capable and got a standby line. Its price went up with that, above the one shown earlier in the day. `topx-image-fast` got one more standby, so a 4K image and the input images of an edit cost more than earlier in the day; its 1K and 2K prices did not change. The amounts are on the [price list](https://api.topxai.xyz/pricing).
 
 ## 2026-12-23 · Web search on Chat Completions and Responses: up to 20 searches per request
 
@@ -68,9 +68,9 @@ The Fast decisions skill worked through the `judge` tool, so it leaves the skill
 
 The image and video servers (`/mcp/images` and `/mcp/videos`) work as before. [Hosted MCP servers](docs/mcp-servers.md) shows how to set them up.
 
-## 2026-12-22 · topx-arc and topx-orb run newer models at the same prices
+## 2026-12-22 · topx-arc and topx-orb are updated at the same prices
 
-`topx-arc` and `topx-orb` now answer from newer models. The model IDs, the prices, the 1M-token context and the 128K output limit are unchanged, so nothing needs to change in most apps.
+`topx-arc` and `topx-orb` are updated. The model IDs, the prices, the 1M-token context and the 128K output limit are unchanged, so nothing needs to change in most apps.
 
 Three details to know:
 
@@ -91,27 +91,27 @@ Three fixes for the API. Prices and charges do not change.
 In TopxAI's chat on the web and in the app, `topx-pip`, `topx-arc` and `topx-orb` now search the web. There is nothing to turn on: the model decides whether a question needs a search, and a message answered without one pays no search fee.
 
 - The answer says how many searches ran and lists the pages it cites. Each search costs the fee on the [pricing page](https://api.topxai.xyz/pricing) and shows in your usage log.
-- On `topx-pip`, chat messages go to the model of the entry that searches, at `topx-pip`'s price.
-- If no model that searches can answer at that moment, another model of the entry answers without a search, so the message still gets a reply.
+- On `topx-pip`, chat messages go to a line that runs searches, at `topx-pip`'s price.
+- If no line that runs searches can answer at that moment, the message is answered without a search, so it still gets a reply.
 
 [Web search](docs/web-search.md) has the details.
 
-## 2026-12-21 · topx-image-fast: a new first model, and 1K at $0.04
+## 2026-12-21 · topx-image-fast: a new first line, and 1K at $0.04
 
-Both TopxAI image models now try a new image model first. When it cannot make your image, for example a transparent background, a GIF or an edit with more than 14 images including the mask, the request goes to the model used before. What you pay depends on the entry, not on the model that answers.
+Both TopxAI image models now use a new line first. When it cannot make your image, for example a transparent background, a GIF or an edit with more than 14 images including the mask, the request goes to the line used before. The listed price does not depend on the line.
 
 - `topx-image-fast`: 1K is now $0.04 per image (it was $0.03). 2K stays at $0.05 and 4K at $0.20.
 - `topx-image`: unchanged at $0.03, $0.05 and $0.20.
 - Edit inputs keep their rate per million input image tokens.
 
-The new first model ignores `quality`. Without `output_format` an image can come back as a JPEG or a PNG; name `output_format` (png, jpeg or webp) and you get that format, at the same price. `generate_image` takes `output_format` too. For several images, set [`n`](https://api.topxai.xyz/changelog#topx-image-several). Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
+The new first line ignores `quality`. Without `output_format` an image can come back as a JPEG or a PNG; name `output_format` (png, jpeg or webp) and you get that format, at the same price. `generate_image` takes `output_format` too. For several images, set [`n`](https://api.topxai.xyz/changelog#topx-image-several). Prices are on the [price list](https://api.topxai.xyz/pricing), and [Image generation](docs/image-generation.md) has the request formats.
 
 ## 2026-12-21 · Several images in one image request
 
-An image request to `topx-image` or `topx-image-fast` with `n` above 1 now returns that many images. TopxAI makes each image with its own request, up to four at a time, and sends each one as soon as it is finished. Before, the models behind both entries returned one image whatever `n` said.
+An image request to `topx-image` or `topx-image-fast` with `n` above 1 now returns that many images. TopxAI makes each image with its own request, up to four at a time, and sends each one as soon as it is finished. Before, both models returned one image whatever `n` said.
 
 - `n` now accepts 1 to 10. A larger `n` is refused before anything is charged.
-- Each image falls back to another model and is charged on its own. If one fails, the others still arrive, and you pay only for the images returned.
+- Each image fails over to a standby line and is charged on its own. If one fails, the others still arrive, and you pay only for the images returned.
 - The answer ends with `images_failed`, the number of failed images, and `request_ids`, each image's request ID as your usage log shows it. The first version of this feature sent them in the `X-TopxAI-Images-Failed` and `X-TopxAI-Request-Ids` headers, which are gone.
 - An edit sends its input images with each image, so the input image charge applies to each one.
 - `stream: true` works too: the events of each image arrive as they are made, and an `images.summary` event with the same two fields comes before `data: [DONE]`.
@@ -120,12 +120,12 @@ Prices per image are unchanged. [Image generation](docs/image-generation.md) has
 
 ## 2026-12-21 · topx-pip, topx-arc and topx-orb search the web
 
-`topx-pip`, `topx-arc` and `topx-orb` now run the web search a request asks for. Such a request goes to the first model of the entry whose line runs searches, and if that model's lines fail it moves on only to another model that searches. Until now a search sent to `topx-pip` was answered without one, because the first model behind it does not search.
+`topx-pip`, `topx-arc` and `topx-orb` now run the web search a request asks for. Such a request goes only to lines that run searches, and if one fails it moves on only to another that does. Until now a search sent to `topx-pip` was answered without one.
 
 - `capabilities.web_search` in the live list at `GET https://api.topxai.xyz/api/pricing` is `true` for the three models. The Cyber models and `topx-preview` still do not search and list no search fee.
-- On `topx-pip` a request with a search can be answered by a different model than a request without one. What you pay is still the entry's price.
+- On `topx-pip` a request with a search can take a different line than a request without one. What you pay is still the price of `topx-pip`.
 - Each search that runs costs the fee on the [price list](https://api.topxai.xyz/pricing), unchanged; a request without a search pays none.
-- If no model that searches has a line in service, the request is answered without a search, without the fee, and with the header `X-TopxAI-Web-Search: unavailable`.
+- If no line that runs searches is in service, the request is answered without a search, without the fee, and with the header `X-TopxAI-Web-Search: unavailable`.
 
 [Web search](docs/web-search.md) shows how to ask for a search on each endpoint.
 
@@ -141,7 +141,7 @@ Now TopxAI continues the answer itself, up to three times, and streams the rest 
 
 Web search on `topx-pip`, `topx-arc` and `topx-orb` is easier to rely on in your own apps:
 
-- When a request asks for a search and none of the models that search can answer it, the error response now carries `X-TopxAI-Web-Search: failed`, so an app that can search on its own knows to send the turn again with its own search. An error caused by the request itself has no such header.
+- When a request asks for a search and no line that runs searches can answer it, the error response now carries `X-TopxAI-Web-Search: failed`, so an app that can search on its own knows to send the turn again with its own search. An error caused by the request itself has no such header.
 - `capabilities.server_web_search` in `GET /api/pricing` says an entry runs the Messages search tool exactly as the format defines it, with its `server_tool_use` and `web_search_tool_result` blocks, citations and `pause_turn` continuation.
 - On `/v1/chat/completions` and `/v1/responses`, which have no field for a limit, a request searches at most 5 times, and pays for at most 5 searches. On `/v1/messages`, `max_uses` still sets the limit.
 
