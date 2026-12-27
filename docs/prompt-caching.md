@@ -1,6 +1,6 @@
 # Prompt caching on TopxAI models, and how to turn the default off
 
-> topx-orb and topx-cub take cache_control breakpoints and cache by default; every other text model caches automatically. Prices and how to opt out.
+> topx-orb and topx-cub take cache_control breakpoints and cache by default; every other TopxAI text model caches automatically. Prices and how to opt out.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/prompt-caching (in Chinese: https://api.topxai.xyz/docs/prompt-caching?lang=zh).
 

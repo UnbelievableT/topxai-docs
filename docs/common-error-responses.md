@@ -1,6 +1,6 @@
 # Common error responses
 
-> What each HTTP status, error code and reason from the TopxAI API means, and what to change before you retry.
+> Every HTTP status, error code and reason that the TopxAI API returns, what each one means, and what to change in the request before you retry it.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/common-error-responses (in Chinese: https://api.topxai.xyz/docs/common-error-responses?lang=zh).
 

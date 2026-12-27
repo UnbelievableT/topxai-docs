@@ -2,6 +2,34 @@
 
 Every dated change to TopxAI; also at https://api.topxai.xyz/changelog with an RSS feed at https://api.topxai.xyz/changelog/feed.xml.
 
+## 2026-12-24 · 2K and 4K images cost more
+
+Three image prices went up on December 24:
+
+- `topx-image`: 2K and 4K.
+- `topx-image-fast`: 4K.
+
+A 1K image from either model, a 2K image from `topx-image-fast` and the input images of an edit cost what they did before. A larger picture takes more work to make, and the earlier prices did not reflect that. All three are still lower than they were before December 23.
+
+You pay for the size class of the image you get. If a smaller picture is enough, ask for it with `size`; [Image generation](docs/image-generation.md) lists the sizes. Every amount is on the [price list](https://api.topxai.xyz/pricing).
+
+## 2026-12-23 · Monthly plans: new credit amounts at the same prices
+
+**The credit in monthly plans has changed.** Each plan still gives more credit than it costs, by a smaller share than before:
+
+| Plan   | Before | Now  |
+| ------ | ------ | ---- |
+| Origin | +20%   | +15% |
+| Pro    | +30%   | +20% |
+| Max    | +60%   | +25% |
+| Ultra  | +70%   | +30% |
+
+**What stays the same.** Monthly prices, the perks of each tier, the cloud computer in Max and Ultra, and the way credit unlocks: a quarter each week.
+
+**When it applies.** New subscriptions get the new credit from their first month. A month that is already running keeps the credit it started with; the next renewal gives the new amount.
+
+The change follows the [new model prices](https://api.topxai.xyz/changelog#topx-cub-and-new-models) of the same day. The plans are on [topxai.xyz](https://topxai.xyz/pricing), and [Monthly plans](docs/monthly-plans.md) explains how the credit works.
+
 ## 2026-12-23 · topx-cub, and new models behind six TopxAI IDs
 
 **topx-cub is new.** It is the TopxAI model for the hardest work: long agent runs, large codebases, deep research and problems that need the most careful reasoning. It takes text, images and PDF documents, has a 1M-token context and up to 128K tokens of output, and works on `/v1/messages`, `/v1/chat/completions` and `/v1/responses`. A key on the Auto route reaches it already.

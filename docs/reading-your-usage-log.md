@@ -1,6 +1,6 @@
 # Reading your usage log
 
-> What each row of the usage log shows for a TopxAI model request, how to filter it, and what is never recorded.
+> What each row of the TopxAI usage log shows for a model request: tokens, model, route and charge; how to filter the log, and which content is never recorded.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/reading-your-usage-log (in Chinese: https://api.topxai.xyz/docs/reading-your-usage-log?lang=zh).
 

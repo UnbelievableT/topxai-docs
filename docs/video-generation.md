@@ -1,6 +1,6 @@
 # Video generation
 
-> topx-video: video from text, a first frame, last frame, keyframes, reference images or preset voices; what each allows, polling, per-second prices and refunds.
+> topx-video: video from text, a first or last frame, keyframes, reference images or preset voices, with limits, polling, per-second prices and refunds.
 
 The full page is on the TopxAI site: https://api.topxai.xyz/docs/video-generation (in Chinese: https://api.topxai.xyz/docs/video-generation?lang=zh).
 

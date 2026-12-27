@@ -1,4 +1,4 @@
-# API reference: every endpoint, with an OpenAPI specification
+# TopxAI API reference
 
 > Every endpoint TopxAI serves, which TopxAI models each takes, the two ways to send the key, conversion notes, and the OpenAPI 3.1 file at /openapi.json.
 

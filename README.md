@@ -1,6 +1,6 @@
 # TopxAI — one API for the TopxAI models: text, images, video and decisions
 
-[TopxAI](https://api.topxai.xyz?utm_source=github&utm_medium=readme&utm_campaign=topxai-docs) is a model API service with its own model family, the TopxAI models: text (`topx-pip`, `topx-arc`, `topx-orb` and their Cyber variants), images (`topx-image-fast`, `topx-image`), video (`topx-video`) and typed decisions (`topx-decision`). They are served through OpenAI- and Anthropic-compatible endpoints at fixed USD prices, on prepaid credit, and nothing you send is stored.
+[TopxAI](https://api.topxai.xyz?utm_source=github&utm_medium=readme&utm_campaign=topxai-docs) is a model API service with its own model family, the TopxAI models: text (`topx-pip`, `topx-arc`, `topx-orb`, `topx-cub` and three Cyber models), images (`topx-image-fast`, `topx-image`), video (`topx-video`) and typed decisions (`topx-decision`). They are served through OpenAI- and Anthropic-compatible endpoints at fixed USD prices, on prepaid credit, and nothing you send is stored.
 
 This repository indexes the public documentation: each page under [docs/](docs/) summarizes a page of **https://api.topxai.xyz/docs**, where the full text is published in English and Chinese.
 
@@ -48,9 +48,9 @@ More in [examples/](examples/) and in [Connect your SDK](docs/connect-your-sdk.m
 
 | Path | Dialect | Models |
 | --- | --- | --- |
-| `POST /v1/messages` | Anthropic Messages | every text model; native on `topx-pip`, `topx-arc` and `topx-orb`, converted on the others |
+| `POST /v1/messages` | Anthropic Messages | every text model; preferred for `topx-pip`, `topx-arc`, `topx-orb` and `topx-cub`, converted for the others |
 | `POST /v1/chat/completions` | OpenAI Chat Completions | every text model |
-| `POST /v1/responses` | OpenAI Responses, stateless | `topx-pip-cyber`, `topx-orb-cyber`, `topx-preview`; `topx-arc`, `topx-orb` and `topx-pip` for Codex CLI |
+| `POST /v1/responses` | OpenAI Responses, stateless | `topx-pip-cyber`, `topx-arc-cyber`, `topx-orb-cyber`, `topx-preview`; `topx-arc`, `topx-orb`, `topx-cub` and `topx-pip` for Codex CLI |
 | `POST /v1/images/generations`, `POST /v1/images/edits` | OpenAI Images | `topx-image-fast`, `topx-image` |
 | `POST /v1/videos/generations`, `GET /v1/videos/{request_id}`, `GET /v1/videos/{request_id}/content` | Video jobs | `topx-video` |
 | `POST /v1/systemone` | Decisions | `topx-decision` |
@@ -60,7 +60,7 @@ The [API reference](docs/api-reference.md) lists what each endpoint takes and ho
 
 ## Models
 
-As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-23: 12 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
+As `GET https://api.topxai.xyz/api/pricing` listed them on 2026-12-27: 12 TopxAI models. Prices are on https://api.topxai.xyz/pricing and in the same JSON (`topx_models[].price`); they are not repeated here because they change.
 
 | Model | Name | What it is | Endpoint types |
 | --- | --- | --- | --- |
@@ -84,9 +84,9 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 ### Getting started
 
 - [What TopxAI is](docs/what-topxai-is.md) — A model API with its own model family, the TopxAI models: one base URL, one USD price per model, prepaid credit, and no stored prompts or completions.
-- [Create an API key](docs/create-an-api-key-and-choose-a-route.md) — The key form step by step, why every key should use the Auto route, and the 403 refusals a key can hit.
+- [Create an API key](docs/create-an-api-key-and-choose-a-route.md) — The TopxAI key form step by step: name, limits and route, why every key should use the Auto route, and the 403 refusals that a key can return.
 - [Connect your SDK](docs/connect-your-sdk.md) — The base URL, every endpoint with its auth header, working examples for the OpenAI and Anthropic SDKs with TopxAI models, and what each error status means.
-- [API reference: every endpoint, with an OpenAPI specification](docs/api-reference.md) — Every endpoint TopxAI serves, which TopxAI models each takes, the two ways to send the key, conversion notes, and the OpenAPI 3.1 file at /openapi.json.
+- [TopxAI API reference](docs/api-reference.md) — Every endpoint TopxAI serves, which TopxAI models each takes, the two ways to send the key, conversion notes, and the OpenAPI 3.1 file at /openapi.json.
 
 ### Integrations
 
@@ -94,7 +94,7 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 - [Codex CLI custom model provider: model_providers in config.toml for TopxAI](docs/use-topxai-with-codex-cli.md) — Configure Codex CLI for TopxAI with an API key and a model such as topx-arc, topx-orb, topx-cub or topx-pip. Includes the installer and manual setup.
 - [Cursor with TopxAI: override the OpenAI base URL](docs/use-topxai-with-cursor.md) — In Cursor, paste a TopxAI key as the OpenAI key, turn on the base URL override with https://api.topxai.xyz/v1 and add the model ids you want to chat with.
 - [Cline and Roo Code with TopxAI: the OpenAI-compatible provider](docs/use-topxai-with-cline-and-roo-code.md) — Use OpenAI Compatible with base URL https://api.topxai.xyz/v1, a TopxAI key and a model id; in Roo Code also Anthropic with a custom base URL.
-- [Continue with TopxAI: models in config.yaml](docs/use-topxai-with-continue.md) — Add TopxAI models to ~/.continue/config.yaml with provider openai or anthropic and apiBase, then use them for chat, edit and agent mode in VS Code or JetBrains.
+- [Continue with TopxAI: models in config.yaml](docs/use-topxai-with-continue.md) — Add TopxAI models to ~/.continue/config.yaml with provider openai or anthropic and apiBase, then use them for chat, edit and agents in VS Code or JetBrains.
 - [Zed with TopxAI: OpenAI- and Anthropic-compatible providers](docs/use-topxai-with-zed.md) — Add TopxAI to Zed in settings.json as an openai_compatible provider and as an anthropic_compatible provider with prompt caching.
 - [Aider with TopxAI: OPENAI_API_BASE and the model name](docs/use-topxai-with-aider.md) — Run aider against TopxAI with OPENAI_API_BASE=https://api.topxai.xyz/v1 and --model openai/topx-arc, or the Anthropic variables for prompt caching.
 - [opencode with TopxAI: a custom provider in opencode.json](docs/use-topxai-with-opencode.md) — Declare TopxAI in opencode.json with @ai-sdk/openai-compatible, the base URL and the model ids, then pick them with /models.
@@ -114,9 +114,9 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 
 - [Routes and the Auto route](docs/routes-and-the-auto-route.md) — One Auto-route key reaches every TopxAI model at one USD price per model. What happens when a line fails, and what earlier single-route keys can call.
 - [How requests are billed](docs/how-requests-are-billed.md) — Billing units of the TopxAI models, the TopxAI system prompt, one price at any length or hour, the charge rule, and the up-front reservation and settlement.
-- [Reading your usage log](docs/reading-your-usage-log.md) — What each row of the usage log shows for a TopxAI model request, how to filter it, and what is never recorded.
+- [Reading your usage log](docs/reading-your-usage-log.md) — What each row of the TopxAI usage log shows for a model request: tokens, model, route and charge; how to filter the log, and which content is never recorded.
 - [Web search on TopxAI models: when a search runs and what it costs](docs/web-search.md) — topx-pip, topx-arc, topx-orb and topx-cub search the web when asked, on a model that runs searches. Each search is charged; pages read bill as input.
-- [Prompt caching on TopxAI models, and how to turn the default off](docs/prompt-caching.md) — topx-orb and topx-cub take cache_control breakpoints and cache by default; every other text model caches automatically. Prices and how to opt out.
+- [Prompt caching on TopxAI models, and how to turn the default off](docs/prompt-caching.md) — topx-orb and topx-cub take cache_control breakpoints and cache by default; every other TopxAI text model caches automatically. Prices and how to opt out.
 
 ### Models
 
@@ -124,18 +124,18 @@ Prices are fixed in USD per model, one price per model, paid from prepaid credit
 - [Cyber models: topx-pip-cyber, topx-arc-cyber and topx-orb-cyber](docs/cyber-models.md) — Three security-research text models with the refusal alignment removed, privately deployed by TopxAI on its own compute cluster: access, limits, prices.
 - [TopxAI Decision (topx-decision)](docs/decision-model.md) — Typed judgments with probabilities through POST /v1/systemone: question types, request and response, images, limits, errors and the price.
 - [Image generation](docs/image-generation.md) — topx-image-fast and topx-image: the two endpoints, prices by size class, several images in one request, edits with reference images, and image links.
-- [Video generation](docs/video-generation.md) — topx-video: video from text, a first frame, last frame, keyframes, reference images or preset voices; what each allows, polling, per-second prices and refunds.
+- [Video generation](docs/video-generation.md) — topx-video: video from text, a first or last frame, keyframes, reference images or preset voices, with limits, polling, per-second prices and refunds.
 
 ### Payments and credit
 
 - [Top up with a card, Alipay or WeChat Pay](docs/top-up-with-a-card.md) — Add USD credit with Visa, Mastercard, Alipay, WeChat Pay, Apple Pay or Google Pay on the Waffo checkout that the Wallet page opens.
 - [Pay with crypto](docs/pay-with-crypto.md) — Top up with USDT or USDC through a NOWPayments invoice: what to send, how long confirmation takes, and what happens if you send too little.
-- [Gift cards and credit codes](docs/gift-cards-and-credit-codes.md) — Buy a single-use credit code, redeem one on any account, and what the User Agreement says about refunds.
+- [Gift cards and credit codes](docs/gift-cards-and-credit-codes.md) — Buy a single-use TopxAI credit code, redeem it on any account, and see what the User Agreement says about refunds for gift cards and credit codes.
 - [Monthly plans: credit, weekly unlocks, perks and renewal](docs/monthly-plans.md) — Four monthly plans give more credit than they cost: how credit unlocks and shows, tier perks, the cloud computer, renewal, cancelling and the 48-hour refund.
 
 ### Troubleshooting
 
-- [Common error responses](docs/common-error-responses.md) — What each HTTP status, error code and reason from the TopxAI API means, and what to change before you retry.
+- [Common error responses](docs/common-error-responses.md) — Every HTTP status, error code and reason that the TopxAI API returns, what each one means, and what to change in the request before you retry it.
 - [The model works in curl but not in my tool](docs/the-model-works-in-curl-but-not-in-my-tool.md) — Seven places where a tool differs from the working curl: base URL, auth header, model id, key route and limits, IP whitelist, endpoints per model, timeouts.
 - [Sign-in and account](docs/sign-in-and-account.md) — How sign-in works, how sessions, devices and TopxAI Desktop sign-ins are managed, the regional service notice, and how to reach support.
 
@@ -150,7 +150,7 @@ Prompts, completions and uploaded files are relayed in memory and never written 
 
 ## About TopxAI
 
-TopxAI makes this model API and TopxAI Desktop, the Mac app at https://topxai.xyz/. Announcements: [X @Topx_AI](https://x.com/Topx_AI).
+TopxAI makes this model API and TopxAI Desktop, the app for macOS and Windows at https://topxai.xyz/. Announcements: [X @Topx_AI](https://x.com/Topx_AI).
 
 ## Contributing
 
